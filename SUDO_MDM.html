@@ -1,0 +1,2974 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>SUDO MDM 載具管理系統：互動操作與管理指南</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon gray ramp) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --link-on-layer: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+
+      /* Semantic states */
+      --positive: #198038;
+      --positive-ink: #0e6027;
+      --positive-container: #defbe6;
+      --warning: #b28600;
+      --warning-ink: #684e00;
+      --warning-container: #fcf4d6;
+      --error: #da1e28;
+      --error-ink: #a2191f;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Simulated tablet surface tokens */
+      --tablet-bezel: #262626;
+      --tablet-screen: #161616;
+      --tablet-panel: #262626;
+      --tablet-panel-high: #393939;
+      --tablet-text: #f4f4f4;
+      --tablet-muted: #c6c6c6;
+      --tablet-accent: #78a9ff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Focus */
+      --focus: #0f62fe;
+
+      /* Fonts (Non-Latin first per design foundation) */
+      --font-headline: 'Noto Sans TC', 'IBM Plex Sans', sans-serif;
+      --font-body: 'Noto Sans TC', 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans TC', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-none: 0;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --rule-strong: 1px solid var(--outline);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --state-bar-info: 3px solid var(--primary);
+      --state-bar-ok: 3px solid var(--positive);
+      --state-bar-warn: 3px solid var(--warning);
+      --state-bar-err: 3px solid var(--error);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.4vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    a {
+      color: var(--link-on-layer);
+      text-decoration: none;
+    }
+    a:hover {
+      text-decoration: underline;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography & Labels */
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+      display: block;
+    }
+    .mono-code {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      line-height: 1.15;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.18;
+      letter-spacing: 0;
+      margin: var(--space-sm) 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .display-title strong {
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.25;
+      letter-spacing: 0;
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .section-title strong {
+      font-weight: 600;
+    }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 65ch;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md) 0;
+    }
+    .prose-muted {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      margin: 0;
+    }
+
+    /* Header & Masthead */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-lg);
+    }
+    .masthead-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Key Metric Tiles */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+    .metric-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-radius: var(--rounded-none);
+    }
+    .metric-tile.is-indicated {
+      border-bottom: var(--indicator);
+    }
+    .metric-helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Chapter Jump Strip */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+    .chapter-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .chapter-link:hover {
+      background: var(--surface-container-high);
+      text-decoration: none;
+      border-bottom-color: var(--primary);
+    }
+
+    /* Sections */
+    .unit-section {
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--rule);
+    }
+    .unit-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    /* Carbon Layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: var(--rounded-none);
+      padding: var(--space-lg);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+    .layer-white {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    /* Asymmetric Layouts & Container Queries */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-layout-even {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-layout-wide-left {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .lab-wrapper {
+      container-type: inline-size;
+      margin-top: var(--space-lg);
+    }
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    @container (min-width: 760px) {
+      .lab-grid {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        align-items: start;
+      }
+      .lab-grid-even {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+
+    /* Concept Cards Grid */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0 var(--space-lg) 0;
+    }
+    .concept-card {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-top: 2px solid var(--outline-variant);
+    }
+    .concept-card.is-primary {
+      border-top-color: var(--primary);
+    }
+    .concept-card h3 {
+      margin: var(--space-xs) 0 var(--space-xs) 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+    }
+    .concept-card p {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons (Carbon 40px/48px square corners) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: var(--rounded-none);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      text-align: left;
+    }
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--link-on-layer);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--error-ink);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--link-on-layer);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-top: var(--space-md);
+    }
+
+    /* Form Controls (Carbon 40px height, bottom underline, label above) */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .field-input, .field-select {
+      height: 40px;
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded-none);
+      padding: 0 var(--space-md);
+      font-size: 0.9375rem;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .layer .field-input, .layer .field-select {
+      background: var(--background);
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-input:disabled, .field-select:disabled {
+      background: var(--surface-container-high);
+      color: var(--on-surface-variant);
+      cursor: not-allowed;
+    }
+    .field-input.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+    .field-error-text {
+      font-size: 0.75rem;
+      color: var(--error-ink);
+      font-weight: 500;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .input-row .field-group {
+      margin-bottom: 0;
+    }
+
+    /* Checkboxes & Toggles */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--rule);
+      cursor: pointer;
+      font-size: 0.9375rem;
+    }
+    .check-item input[type="checkbox"],
+    .check-item input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+      flex-shrink: 0;
+    }
+
+    /* Tags (Carbon 24px pill, blue 20 fill, gray 100 text) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-size: 0.75rem;
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-ok {
+      background: var(--positive-container);
+      color: var(--positive-ink);
+    }
+    .tag-warn {
+      background: var(--warning-container);
+      color: var(--warning-ink);
+    }
+    .tag-err {
+      background: var(--error-container);
+      color: var(--error-ink);
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Tabs (Carbon bottom indicator bar) */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-md);
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Notifications (Carbon 3px left bar) */
+    .notice {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      border-left: var(--state-bar-info);
+      margin-top: var(--space-md);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .notice-ok {
+      background: var(--positive-container);
+      border-left: var(--state-bar-ok);
+      color: var(--positive-ink);
+    }
+    .notice-warn {
+      background: var(--warning-container);
+      border-left: var(--state-bar-warn);
+      color: var(--warning-ink);
+    }
+    .notice-err {
+      background: var(--error-container);
+      border-left: var(--state-bar-err);
+      color: var(--error-ink);
+    }
+    .notice strong {
+      font-weight: 600;
+    }
+
+    /* Tables (Carbon zebra striping, gray 20 header, mono aligned numbers) */
+    .table-wrap {
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+    .data-table thead th {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule-strong);
+      white-space: nowrap;
+    }
+    .data-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: middle;
+    }
+    .data-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .data-table tbody tr.is-selected {
+      background: var(--primary-container);
+    }
+    .num-cell {
+      font-family: var(--font-label);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Vertical Pipeline Stepper (Unit 1) */
+    .step-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .step-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border: none;
+      border-bottom: var(--rule);
+      border-left: 3px solid transparent;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .step-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .step-btn.is-active {
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+    }
+    .step-num {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+    .step-btn.is-active .step-num {
+      color: var(--link-on-layer);
+    }
+
+    /* Simulated Tablet Screen (Labs 3 & 4) */
+    .tablet-frame {
+      background: var(--tablet-bezel);
+      padding: var(--space-md);
+      border-radius: var(--rounded-lg);
+      color: var(--tablet-text);
+    }
+    .tablet-screen {
+      background: var(--tablet-screen);
+      padding: var(--space-lg);
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .tablet-status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--tablet-muted);
+      border-bottom: 1px solid var(--tablet-panel-high);
+      padding-bottom: var(--space-xs);
+    }
+    .tablet-clock {
+      text-align: center;
+      padding: var(--space-md) 0 var(--space-xs) 0;
+    }
+    .tablet-time {
+      font-family: var(--font-label);
+      font-size: 2.5rem;
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--tablet-text);
+    }
+    .tablet-date {
+      font-size: 0.875rem;
+      color: var(--tablet-muted);
+      margin-top: var(--space-xs);
+    }
+    .tablet-lock-card {
+      background: var(--tablet-panel);
+      border-left: 3px solid var(--tablet-accent);
+      padding: var(--space-md);
+    }
+    .tablet-lock-org {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--tablet-accent);
+      margin-bottom: var(--space-xs);
+    }
+    .tablet-lock-msg {
+      font-size: 0.875rem;
+      color: var(--tablet-text);
+      line-height: 1.5;
+    }
+    .tablet-lock-device {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--tablet-muted);
+      margin-top: var(--space-sm);
+    }
+
+    /* Home Screen Grid (Unit 5) */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+    .app-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      min-height: 84px;
+      padding: var(--space-sm);
+      background: var(--tablet-panel);
+      color: var(--tablet-text);
+      border: 1px solid var(--tablet-panel-high);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .app-tile:hover {
+      background: var(--tablet-panel-high);
+      border-color: var(--tablet-accent);
+    }
+    .app-tile.is-blocked {
+      opacity: 0.55;
+      border-style: dashed;
+    }
+    .app-tile.is-hidden {
+      display: none;
+    }
+    .app-tile-name {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .app-tile-cat {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--tablet-muted);
+    }
+
+    /* Quiz Styling */
+    .quiz-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      border-left: 3px solid var(--outline-variant);
+    }
+    .quiz-card.is-correct {
+      border-left-color: var(--positive);
+    }
+    .quiz-card.is-wrong {
+      border-left-color: var(--error);
+    }
+    .quiz-q-title {
+      font-size: 1.0625rem;
+      font-weight: 600;
+      margin: var(--space-xs) 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--rule);
+      cursor: pointer;
+      min-height: 44px;
+      font-size: 0.9375rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover {
+      background: var(--surface-container-high);
+    }
+    .quiz-opt input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    /* Footer */
+    .doc-footer {
+      padding: var(--space-lg) 0 var(--space-2xl) 0;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 780px) {
+      .split-layout,
+      .split-layout-even,
+      .split-layout-wide-left {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .layer {
+        padding: var(--space-md);
+      }
+      .btn {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .masthead-actions .btn {
+        width: auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Masthead & Progress Overview -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <div>
+          <span class="mono-code">SUDO MDM // TRAINING &amp; OPERATIONS GUIDE</span>
+        </div>
+        <div class="masthead-actions">
+          <button type="button" class="btn btn-secondary btn-compact" onclick="exportLearningReport()">
+            <i data-lucide="download" aria-hidden="true"></i>
+            <span>匯出學習紀錄</span>
+          </button>
+          <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-all" onclick="resetAllProgress(this)">
+            <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+            <span>重設全部進度</span>
+          </button>
+        </div>
+      </div>
+
+      <h1 class="display-title">SUDO MDM 載具管理系統：<strong>實務操作與管理指南</strong></h1>
+      <p class="prose">
+        本互動學習網頁依《SUDO MDM 載具管理系統操作指南》編製，帶您從核心架構出發，實際演練「載具命名與分群」、「App 派送與遠端刪除」、「描述檔與鎖定畫面設定」及「機構政策黑白名單管制」，並提供隨堂練習測驗與自動化進度紀錄。
+      </p>
+
+      <div class="metric-grid" aria-label="學習進度摘要">
+        <div class="metric-tile is-indicated">
+          <span class="mono-label">互動實作完成度</span>
+          <div class="key-value" id="metric-labs-done">0 / 4</div>
+          <div class="metric-helper" id="metric-labs-helper">完成下方 4 個實務操作單元即可累積進度</div>
+        </div>
+        <div class="metric-tile">
+          <span class="mono-label">練習測驗得分</span>
+          <div class="key-value" id="metric-quiz-score">-- / 8</div>
+          <div class="metric-helper" id="metric-quiz-helper">單元 06 提供 8 題情境式檢核測驗</div>
+        </div>
+        <div class="metric-tile">
+          <span class="mono-label">目前管理機構標誌</span>
+          <div class="key-value" id="metric-org-name" style="font-size: 1.25rem; font-family: var(--font-body); font-weight: 600;">市立仁愛國小</div>
+          <div class="metric-helper">可於單元 02 切換學校或機構標誌</div>
+        </div>
+      </div>
+
+      <nav class="chapter-nav" aria-label="單元快速導覽">
+        <a class="chapter-link" href="#unit-1">01 核心架構與派送流程</a>
+        <a class="chapter-link" href="#unit-2">02 載具名稱與群組管理</a>
+        <a class="chapter-link" href="#unit-3">03 App 派送與遠端刪除</a>
+        <a class="chapter-link" href="#unit-4">04 描述檔與鎖定畫面設定</a>
+        <a class="chapter-link" href="#unit-5">05 機構政策與黑白名單</a>
+        <a class="chapter-link" href="#unit-6">06 綜合實戰測驗</a>
+      </nav>
+    </header>
+
+    <main>
+      <!-- UNIT 01: Architecture & Command Flow -->
+      <section class="unit-section" id="unit-1">
+        <div class="unit-header">
+          <div>
+            <span class="mono-code">UNIT 01 // ARCHITECTURE &amp; PLANNING</span>
+            <h2 class="section-title">系統核心架構與<strong>三階段管理規劃</strong></h2>
+          </div>
+          <span class="tag">必讀基礎概念</span>
+        </div>
+
+        <p class="prose">
+          在校園或企業大規模部署行動載具前，管理者必須釐清授權來源、中控平台與載具端的分工。SUDO MDM 結合帳號授權系統與自動化部署機制，將複雜的單機手動設定轉換為「使用者分類、政策定義、統一執行」的標準作業流程。
+        </p>
+
+        <div class="concept-grid">
+          <div class="concept-card is-primary">
+            <span class="mono-code">ASM // 帳號與授權</span>
+            <h3>Apple School Manager</h3>
+            <p>負責建立管理帳號、統一採購或分配 VPP 應用程式授權數量，並將已採購載具序號指派給 SUDO MDM 伺服器接管。</p>
+          </div>
+          <div class="concept-card is-primary">
+            <span class="mono-code">MDM // 中控管理</span>
+            <h3>SUDO MDM 管理系統</h3>
+            <p>管理者日常操作的核心後台：執行載具命名、群組標籤分類、派送 App 與描述檔、設定機構政策，並追蹤指令執行狀態。</p>
+          </div>
+          <div class="concept-card is-primary">
+            <span class="mono-code">AUTOMATION // 部署與課堂</span>
+            <h3>自動化部署與課堂管理</h3>
+            <p>透過預先建立的群組與排程表，在載具啟用或指定時段自動執行部署，並支援設定「課堂教師載具」輔助即時教學。</p>
+          </div>
+        </div>
+
+        <div class="lab-wrapper">
+          <div class="split-layout">
+            <div>
+              <h3 class="subhead">點擊檢視：SUDO MDM 載具管理規劃四步驟</h3>
+              <div class="step-list" role="tablist" aria-label="載具管理規劃步驟">
+                <button type="button" class="step-btn is-active" onclick="selectArchStep(0)" id="arch-step-0">
+                  <span class="step-num">01</span>
+                  <div>
+                    <strong>登入導覽與資訊盤點</strong>
+                    <div class="prose-muted">檢視首頁資訊顯示板、線上狀態與電量序號</div>
+                  </div>
+                </button>
+                <button type="button" class="step-btn" onclick="selectArchStep(1)" id="arch-step-1">
+                  <span class="step-num">02</span>
+                  <div>
+                    <strong>載具分類（使用者與群組）</strong>
+                    <div class="prose-muted">透過單台或 Excel 批量命名、建立標籤與群組</div>
+                  </div>
+                </button>
+                <button type="button" class="step-btn" onclick="selectArchStep(2)" id="arch-step-2">
+                  <span class="step-num">03</span>
+                  <div>
+                    <strong>政策與資源配置</strong>
+                    <div class="prose-muted">準備 VPP App、Wi-Fi 描述檔、黑白名單與主畫面排列</div>
+                  </div>
+                </button>
+                <button type="button" class="step-btn" onclick="selectArchStep(3)" id="arch-step-3">
+                  <span class="step-num">04</span>
+                  <div>
+                    <strong>指令派送與失敗重派</strong>
+                    <div class="prose-muted">執行個別／批量／排程派送，檢視結果並重派失敗項目</div>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <div class="layer" id="arch-detail-panel" aria-live="polite">
+              <span class="mono-code" id="arch-detail-code">STEP 01 // CONSOLE OVERVIEW</span>
+              <h4 class="subhead" id="arch-detail-title" style="margin-top: var(--space-xs);">管理者登入與首頁資訊顯示板</h4>
+              <p class="prose" id="arch-detail-desc">
+                登入 SUDO MDM 後，首頁資訊顯示板會彙整機構內所有納管載具的連線總覽、系統版本分布與近期指令執行概況。管理者可透過左側設定列快速切換載具管理、應用程式、描述檔、機構政策與排程管理等模組。
+              </p>
+              <div class="layer" id="arch-detail-tips">
+                <span class="mono-label">操作檢核重點</span>
+                <ul style="margin: var(--space-xs) 0 0 0; padding-left: var(--space-lg);" id="arch-detail-list">
+                  <li>確認側邊設定列功能對應：載具、應用程式、描述檔、機構政策、自動化部署。</li>
+                  <li>點選單一載具可檢視詳細硬體序號（Serial）、容量空間、已安裝 App 與最新回報時間。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UNIT 02: Device Naming & Group Management -->
+      <section class="unit-section" id="unit-2">
+        <div class="unit-header">
+          <div>
+            <span class="mono-code">UNIT 02 // DEVICE NAMING &amp; GROUPING</span>
+            <h2 class="section-title">載具名稱管理、<strong>Excel 批量匯入</strong>與群組標籤</h2>
+          </div>
+          <span class="tag" id="badge-lab-1">實作單元 1：尚未完成</span>
+        </div>
+
+        <p class="prose">
+          當數十甚至數百台平板同時納管時，預設的裝置名稱（如 iPad）會讓維護與教學現場難以辨識。SUDO MDM 提供「單台更名」與「Excel 批量匯入」兩種途徑，搭配「群組（Group）」管理實體班別或平板車，以及「標籤（Tag）」標記跨班屬性，同時支援更換學校／機構標誌以強化資產識別。
+        </p>
+
+        <div class="lab-wrapper">
+          <div class="layer">
+            <div class="tab-bar" role="tablist" aria-label="載具管理操作模式">
+              <button type="button" class="tab-btn is-active" id="u2-tab-single" onclick="switchU2Tab('single')">單台更名與標籤指派</button>
+              <button type="button" class="tab-btn" id="u2-tab-excel" onclick="switchU2Tab('excel')">Excel 批量匯入模擬</button>
+              <button type="button" class="tab-btn" id="u2-tab-logo" onclick="switchU2Tab('logo')">更改學校／機構標誌</button>
+            </div>
+
+            <div class="lab-grid">
+              <!-- Controls Column -->
+              <div>
+                <!-- Tab 1: Single Device -->
+                <div id="u2-panel-single">
+                  <div class="field-group">
+                    <label class="field-label" for="u2-select-device">選擇要編輯的載具</label>
+                    <select class="field-select" id="u2-select-device" onchange="loadSelectedDevice()">
+                      <option value="0">DMP7X901Q1 (目前：iPad-預設01)</option>
+                      <option value="1">DMP7X902Q1 (目前：iPad-預設02)</option>
+                      <option value="2">DMP7X903Q1 (目前：iPad-預設03)</option>
+                      <option value="3">DMP7X904Q1 (目前：iPad-預設04)</option>
+                      <option value="4">DMP7X905Q1 (目前：教師備用機)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="u2-input-name">更改載具名稱</label>
+                    <input class="field-input" type="text" id="u2-input-name" value="501-學生機-01" maxlength="32">
+                    <span class="field-hint">建議格式：班級／用途-編號（例：501-學生機-01）</span>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="u2-select-group">指派載具群組（Group）</label>
+                    <select class="field-select" id="u2-select-group">
+                      <option value="五年級平板車A">五年級平板車A</option>
+                      <option value="六年級平板車B">六年級平板車B</option>
+                      <option value="課堂教師載具">課堂教師載具</option>
+                      <option value="未分組">未分組</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <span class="field-label">載具標籤（Tag，可複選）</span>
+                    <div class="check-list">
+                      <label class="check-item"><input type="checkbox" name="u2-tag" value="資訊課專用" checked> <span>資訊課專用</span></label>
+                      <label class="check-item"><input type="checkbox" name="u2-tag" value="雙語教學"> <span>雙語教學</span></label>
+                      <label class="check-item"><input type="checkbox" name="u2-tag" value="電池待檢修"> <span>電池待檢修</span></label>
+                    </div>
+                  </div>
+
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-primary" onclick="applySingleDeviceUpdate()">
+                      <i data-lucide="check" aria-hidden="true"></i>
+                      <span>套用單台變更</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tab 2: Excel Batch Import -->
+                <div id="u2-panel-excel" hidden>
+                  <div class="field-group">
+                    <label class="field-label" for="u2-excel-preset">選擇欲匯入的 Excel 清冊範本（依序號對應）</label>
+                    <select class="field-select" id="u2-excel-preset" onchange="previewExcelTemplate()">
+                      <option value="grade5">學期初五年一班配發清冊.xlsx（全部改名＋納入五年級平板車A）</option>
+                      <option value="exam">段考借用分流清冊.xlsx（前4台改名考場機＋標籤：測驗管制）</option>
+                    </select>
+                  </div>
+
+                  <div class="layer-white">
+                    <span class="mono-label">Excel 欄位格式預檢（SerialNumber 為主鍵）</span>
+                    <p class="prose-muted" id="u2-excel-summary" style="margin-top: var(--space-xs);">
+                      已解析 5 筆載具序號，欄位包含：SerialNumber、DeviceName、GroupName、Tags。比對結果：5 筆有效、0 筆重複序號。
+                    </p>
+                  </div>
+
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-primary" onclick="executeExcelBatchImport()">
+                      <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+                      <span>執行 Excel 批量匯入</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Tab 3: Org Logo -->
+                <div id="u2-panel-logo" hidden>
+                  <div class="field-group">
+                    <label class="field-label" for="u2-select-org">選擇學校／機構名稱與標誌樣式</label>
+                    <select class="field-select" id="u2-select-org" onchange="updateOrgPreview()">
+                      <option value="市立仁愛國小">市立仁愛國小（識別代碼：RAES-MDM）</option>
+                      <option value="市立實驗國中">市立實驗國中（識別代碼：EXJH-MDM）</option>
+                      <option value="縣立數位學習中心">縣立數位學習中心（識別代碼：DLC-MDM）</option>
+                    </select>
+                  </div>
+
+                  <div class="layer-white" id="u2-logo-preview">
+                    <span class="mono-label">機構標誌即時預覽</span>
+                    <div style="display: flex; align-items: center; gap: var(--space-md); margin-top: var(--space-sm);">
+                      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+                        <rect x="2" y="2" width="44" height="44" fill="var(--primary)" />
+                        <rect x="10" y="10" width="28" height="28" fill="none" stroke="var(--on-primary)" stroke-width="2" />
+                        <rect x="18" y="18" width="12" height="12" fill="var(--on-primary)" />
+                      </svg>
+                      <div>
+                        <strong id="u2-logo-title">市立仁愛國小</strong>
+                        <div class="mono-label" id="u2-logo-code">識別代碼：RAES-MDM</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-primary" onclick="saveOrgLogo()">
+                      <i data-lucide="building-2" aria-hidden="true"></i>
+                      <span>儲存學校／機構標誌</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="u2-feedback" aria-live="polite"></div>
+              </div>
+
+              <!-- Live Table Column -->
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-sm);">
+                  <span class="mono-label">即時納管載具清冊（共 5 台範例機）</span>
+                  <span class="mono-code" id="u2-last-action">尚未異動</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>載具序號</th>
+                        <th>載具名稱</th>
+                        <th>所屬群組</th>
+                        <th>標籤</th>
+                      </tr>
+                    </thead>
+                    <tbody id="u2-device-tbody"></tbody>
+                  </table>
+                </div>
+                <div class="notice" style="margin-top: var(--space-md);">
+                  <strong>實務提醒：</strong>若使用 Excel 批量匯入，系統係以不可更動的硬體「載具序號（Serial Number）」進行比對。即使載具先前已被手動改名，只要序號正確即可批量覆寫新名稱與群組。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UNIT 03: App Deployment & Remote Removal -->
+      <section class="unit-section" id="unit-3">
+        <div class="unit-header">
+          <div>
+            <span class="mono-code">UNIT 03 // APP DEPLOYMENT &amp; REMOTE REMOVAL</span>
+            <h2 class="section-title">應用程式派送、<strong>遠端刪除</strong>與失敗重派機制</h2>
+          </div>
+          <span class="tag" id="badge-lab-2">實作單元 2：尚未完成</span>
+        </div>
+
+        <p class="prose">
+          SUDO MDM 將應用程式與教材分為四大來源：<strong>VPP</strong>（透過 ASM 授權採購，無需登入學生個人帳號即可靜默安裝與回收）、<strong>APP</strong>（公開商店 App）、<strong>AdHoc</strong>（校內自研或測試版 <code>.ipa</code>），以及 <strong>電子書／PDF 文件</strong>。派送後若遇到平板休眠或斷網導致指令失敗，管理者可在指令檢視列進行「失敗重派」。
+        </p>
+
+        <div class="concept-grid">
+          <div class="concept-card">
+            <span class="mono-code">VPP // 批量採購授權</span>
+            <h3>VPP 應用程式匯入與派送</h3>
+            <p>由 ASM 匯入授權憑證後，系統即時統計「可用授權數 / 總授權數」，可對個別或整個群組免帳號派送，也能遠端刪除並收回授權。</p>
+          </div>
+          <div class="concept-card">
+            <span class="mono-code">APP &amp; ADHOC // 商店與自訂包</span>
+            <h3>一般 APP 與 AdHoc 測試檔</h3>
+            <p>一般 APP 供快速連結 App Store 項目；AdHoc 則允許上傳尚未公開上架的內部開發套件或專案應用。</p>
+          </div>
+          <div class="concept-card">
+            <span class="mono-code">EBOOK &amp; PDF // 教材文件</span>
+            <h3>電子書與 PDF 上傳派送</h3>
+            <p>可直接上傳課程講義 PDF 或電子書檔案並加上標籤分類，派送至指定班級群組供離線查閱。</p>
+          </div>
+        </div>
+
+        <div class="lab-wrapper">
+          <div class="layer">
+            <div class="lab-grid">
+              <!-- App Controls -->
+              <div>
+                <h3 class="subhead">派送與遠端刪除控制台</h3>
+
+                <div class="field-group">
+                  <label class="field-label" for="u3-target">1. 選擇派送／操作對象</label>
+                  <select class="field-select" id="u3-target">
+                    <option value="group">群組批量操作：五年級平板車A（共 4 台）</option>
+                    <option value="single">個別載具操作：501-學生機-01</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="u3-app">2. 選擇應用程式或電子書資源</label>
+                  <select class="field-select" id="u3-app" onchange="updateAppDetailInfo()">
+                    <option value="yinshai">因材網學習 App [VPP 授權]</option>
+                    <option value="keynote">Keynote 簡報 [VPP 授權]</option>
+                    <option value="adhoc_ar">校本 AR 生態觀察 [AdHoc 套件]</option>
+                    <option value="pdf_guide">資訊素養安全手冊.pdf [PDF 文件]</option>
+                  </select>
+                </div>
+
+                <div class="layer-white" id="u3-app-meta">
+                  <span class="mono-label">資源類別與授權狀態</span>
+                  <div style="margin-top: var(--space-xs);" id="u3-app-meta-text">
+                    類別：VPP（ASM 免帳號靜默派送）｜剩餘授權：12 / 30 份
+                  </div>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" onclick="dispatchAppCommand('install')">
+                    <i data-lucide="send" aria-hidden="true"></i>
+                    <span>派送安裝至目標</span>
+                  </button>
+                  <button type="button" class="btn btn-danger" onclick="dispatchAppCommand('remove')">
+                    <i data-lucide="trash-2" aria-hidden="true"></i>
+                    <span>遠端刪除 App</span>
+                  </button>
+                </div>
+
+                <div style="margin-top: var(--space-lg); padding-top: var(--space-md); border-top: var(--rule);">
+                  <span class="mono-label">情境模擬：網路連線狀態控制</span>
+                  <p class="prose-muted" style="margin: var(--space-xs) 0 var(--space-sm) 0;">
+                    第 4 台載具（501-學生機-04）目前處於休眠離線狀態。先試著「群組派送」觀察失敗紀錄，再喚醒該台並點擊「失敗重派」。
+                  </p>
+                  <div class="btn-row" style="margin-top: 0;">
+                    <button type="button" class="btn btn-secondary btn-compact" id="u3-toggle-offline-btn" onclick="toggleDevice4Online()">
+                      <i data-lucide="wifi" aria-hidden="true"></i>
+                      <span id="u3-offline-btn-text">喚醒 501-學生機-04 連線</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-compact" id="u3-retry-btn" onclick="retryFailedCommands()">
+                      <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                      <span>失敗重派（0）</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div id="u3-feedback" aria-live="polite"></div>
+              </div>
+
+              <!-- App Queue & Device Inventory -->
+              <div>
+                <span class="mono-label">目標載具已安裝資源狀態</span>
+                <div class="table-wrap" style="margin-top: var(--space-xs); margin-bottom: var(--space-lg);">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>載具名稱</th>
+                        <th>連線狀態</th>
+                        <th>目前載具內資源</th>
+                      </tr>
+                    </thead>
+                    <tbody id="u3-fleet-tbody"></tbody>
+                  </table>
+                </div>
+
+                <span class="mono-label">指令派送結果檢視（Command Log）</span>
+                <div class="table-wrap" style="margin-top: var(--space-xs);">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>目標載具</th>
+                        <th>指令類型</th>
+                        <th>資源名稱</th>
+                        <th>執行結果</th>
+                      </tr>
+                    </thead>
+                    <tbody id="u3-log-tbody">
+                      <tr>
+                        <td colspan="4" style="color: var(--on-surface-variant);">尚未發送指令，請從左側選擇目標並點擊「派送安裝至目標」或「遠端刪除 App」。</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UNIT 04: Configuration Profiles & Lock Screen Message -->
+      <section class="unit-section" id="unit-4">
+        <div class="unit-header">
+          <div>
+            <span class="mono-code">UNIT 04 // PROFILES &amp; LOCK SCREEN MESSAGE</span>
+            <h2 class="section-title">描述檔管理（Wi-Fi 設定）與<strong>鎖定畫面訊息</strong></h2>
+          </div>
+          <span class="tag" id="badge-lab-3">實作單元 3：尚未完成</span>
+        </div>
+
+        <p class="prose">
+          透過「描述檔（Configuration Profile）」功能，管理者能將無線網路憑證、安全規範預先封裝並加上「描述檔標籤」，一次派送給所有教學平板，避免學生手動輸入密碼造成外洩。此外，搭配設定「鎖定畫面訊息」與載具名稱變數，即使平板在未解鎖狀態，也能在螢幕上顯示機構聯絡電話與資產編號，大幅降低遺失與混用風險。
+        </p>
+
+        <div class="lab-wrapper">
+          <div class="layer">
+            <div class="lab-grid lab-grid-even">
+              <!-- Profile Form -->
+              <div>
+                <h3 class="subhead">新增 Wi-Fi 描述檔與鎖定畫面設定</h3>
+
+                <div class="input-row" style="margin-bottom: var(--space-md);">
+                  <div class="field-group">
+                    <label class="field-label" for="u4-profile-name">描述檔名稱</label>
+                    <input class="field-input" type="text" id="u4-profile-name" value="校園教室專用 Wi-Fi" oninput="updateProfilePreview()">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="u4-profile-tag">描述檔標籤</label>
+                    <input class="field-input" type="text" id="u4-profile-tag" value="教學區網路" oninput="updateProfilePreview()">
+                  </div>
+                </div>
+
+                <div class="input-row" style="margin-bottom: var(--space-md);">
+                  <div class="field-group">
+                    <label class="field-label" for="u4-ssid">Wi-Fi SSID 名稱</label>
+                    <input class="field-input" type="text" id="u4-ssid" value="TANet-Campus-5G" oninput="updateProfilePreview()">
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="u4-security">Wi-Fi 安全類型</label>
+                    <select class="field-select" id="u4-security" onchange="handleSecurityChange()">
+                      <option value="wpa2">WPA / WPA2 個人級（PSK）</option>
+                      <option value="enterprise">WPA2 / WPA3 企業級（802.1X）</option>
+                      <option value="wep">WEP（舊式弱加密）</option>
+                      <option value="none">無（開放式網路）</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="u4-wifi-pass">Wi-Fi 預共用金鑰／連線密碼</label>
+                  <input class="field-input" type="password" id="u4-wifi-pass" value="EduTablet2026" oninput="updateProfilePreview()">
+                  <span class="field-hint" id="u4-pass-hint">WPA/WPA2 個人級建議至少 8 碼英數混合</span>
+                </div>
+
+                <div style="border-top: var(--rule); padding-top: var(--space-md); margin-top: var(--space-md);">
+                  <div class="field-group">
+                    <label class="field-label" for="u4-lock-org">鎖定畫面標頭（機構／學校名稱）</label>
+                    <input class="field-input" type="text" id="u4-lock-org" value="市立仁愛國民小學｜資訊組納管載具" oninput="updateProfilePreview()">
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="u4-lock-msg">鎖定畫面資產遺失聯絡訊息</label>
+                    <input class="field-input" type="text" id="u4-lock-msg" value="若拾獲本平板，請送回教務處資訊組或電洽 (02) 2345-6789" oninput="updateProfilePreview()">
+                  </div>
+
+                  <label class="check-item">
+                    <input type="checkbox" id="u4-show-device-var" checked onchange="updateProfilePreview()">
+                    <span>於鎖定畫面附帶顯示載具資產名稱（{DeviceName}）</span>
+                  </label>
+                </div>
+
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary" onclick="pushProfileSettings()">
+                    <i data-lucide="shield-check" aria-hidden="true"></i>
+                    <span>驗證並派送描述檔與鎖定訊息</span>
+                  </button>
+                </div>
+
+                <div id="u4-feedback" aria-live="polite"></div>
+              </div>
+
+              <!-- Live Preview Column -->
+              <div>
+                <div class="layer-white" style="margin-bottom: var(--space-md);">
+                  <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span class="mono-label">Wi-Fi 安全類型與圖示說明</span>
+                    <span class="tag" id="u4-sec-tag">加密連線安全</span>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: var(--space-md); margin-top: var(--space-sm);">
+                    <div id="u4-wifi-icon-box" style="display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-sm); background: var(--surface-container);">
+                      <i data-lucide="wifi" aria-hidden="true"></i>
+                      <i data-lucide="lock" id="u4-lock-icon" aria-hidden="true"></i>
+                    </div>
+                    <div>
+                      <strong id="u4-preview-ssid">TANet-Campus-5G</strong>
+                      <div class="prose-muted" id="u4-sec-desc" style="font-size: 0.875rem;">
+                        使用 WPA/WPA2 PSK 密碼驗證，圖示旁顯示「鎖頭」標誌，為校園平板最常見的安全無線網路設定。
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <span class="mono-label" style="margin-bottom: var(--space-xs);">載具端鎖定畫面即時預覽（iPad Lock Screen）</span>
+                <div class="tablet-frame">
+                  <div class="tablet-screen">
+                    <div class="tablet-status-bar">
+                      <span id="u4-tablet-ssid">Wi-Fi: TANet-Campus-5G</span>
+                      <span>MDM 監管中｜96%</span>
+                    </div>
+
+                    <div class="tablet-clock">
+                      <div class="tablet-time">09:41</div>
+                      <div class="tablet-date">12 月 2 日 星期三</div>
+                    </div>
+
+                    <div class="tablet-lock-card">
+                      <div class="tablet-lock-org" id="u4-preview-lock-org">市立仁愛國民小學｜資訊組納管載具</div>
+                      <div class="tablet-lock-msg" id="u4-preview-lock-msg">若拾獲本平板，請送回教務處資訊組或電洽 (02) 2345-6789</div>
+                      <div class="tablet-lock-device" id="u4-preview-lock-var">載具資產編號：501-學生機-01</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UNIT 05: Institutional Policy, Allowlist/Blocklist & Home Screen -->
+      <section class="unit-section" id="unit-5">
+        <div class="unit-header">
+          <div>
+            <span class="mono-code">UNIT 05 // INSTITUTIONAL POLICY &amp; FILTERING</span>
+            <h2 class="section-title">機構政策：<strong>App 隱藏、黑白名單管制</strong>與主畫面排列</h2>
+          </div>
+          <span class="tag" id="badge-lab-4">實作單元 4：尚未完成</span>
+        </div>
+
+        <p class="prose">
+          機構政策能規範載具在不同教學情境下的使用邊界。管理者可設定「App 隱藏」將特定內建功能從桌面移除、配置「App 黑白名單」與「網址黑白名單」，並統一規劃「主畫面圖示排列」。結合「自動化部署與排程表」，系統更可在上課時段自動鎖定學習範圍，並於指定教師載具上授權課堂控管。
+        </p>
+
+        <div class="lab-wrapper">
+          <div class="layer">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); padding-bottom: var(--space-md); border-bottom: var(--rule);">
+              <div>
+                <span class="mono-label">快速套用教學排程情境（Automation Presets）</span>
+              </div>
+              <div class="btn-row" style="margin-top: 0;">
+                <button type="button" class="btn btn-secondary btn-compact" onclick="applyPolicyPreset('normal')">一般上課模式（黑名單）</button>
+                <button type="button" class="btn btn-secondary btn-compact" onclick="applyPolicyPreset('exam')">段考鎖定模式（嚴格白名單）</button>
+                <button type="button" class="btn btn-secondary btn-compact" onclick="applyPolicyPreset('teacher')">課堂教師載具模式</button>
+              </div>
+            </div>
+
+            <div class="lab-grid lab-grid-even">
+              <!-- Policy Controls -->
+              <div>
+                <h3 class="subhead">1. App 管制與隱藏設定</h3>
+
+                <div class="field-group">
+                  <label class="field-label" for="u5-app-mode">App 黑白名單管制模式</label>
+                  <select class="field-select" id="u5-app-mode" onchange="renderPolicySandbox()">
+                    <option value="blocklist">黑名單模式（封鎖勾選項目，其餘開放）</option>
+                    <option value="allowlist">白名單模式（僅允許勾選項目，其餘封鎖）</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <span class="field-label" id="u5-app-list-label">勾選列入黑名單（禁止開啟）的 App：</span>
+                  <div class="check-list" id="u5-app-checks">
+                    <label class="check-item"><input type="checkbox" value="因材網" onchange="renderPolicySandbox()"> <span>因材網（教學平台）</span></label>
+                    <label class="check-item"><input type="checkbox" value="Keynote" onchange="renderPolicySandbox()"> <span>Keynote（簡報工具）</span></label>
+                    <label class="check-item"><input type="checkbox" value="Safari" onchange="renderPolicySandbox()"> <span>Safari（網頁瀏覽器）</span></label>
+                    <label class="check-item"><input type="checkbox" value="YouTube" checked onchange="renderPolicySandbox()"> <span>YouTube（影音平台）</span></label>
+                    <label class="check-item"><input type="checkbox" value="遊戲試玩" checked onchange="renderPolicySandbox()"> <span>遊戲試玩（娛樂應用）</span></label>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <span class="field-label">App 隱藏設定（直接從載具主畫面移除圖示）</span>
+                  <div class="check-list">
+                    <label class="check-item"><input type="checkbox" id="u5-hide-camera" onchange="renderPolicySandbox()"> <span>隱藏「相機」App</span></label>
+                    <label class="check-item"><input type="checkbox" id="u5-hide-store" checked onchange="renderPolicySandbox()"> <span>隱藏「App Store」</span></label>
+                  </div>
+                </div>
+
+                <h3 class="subhead" style="margin-top: var(--space-lg);">2. 網址（URL）黑白名單管制</h3>
+                <div class="field-group">
+                  <label class="field-label" for="u5-url-mode">網址管制模式</label>
+                  <select class="field-select" id="u5-url-mode" onchange="renderPolicySandbox()">
+                    <option value="blocklist">黑名單模式（封鎖勾選網域）</option>
+                    <option value="allowlist">白名單模式（僅允許勾選網域）</option>
+                  </select>
+                </div>
+                <div class="check-list" id="u5-url-checks">
+                  <label class="check-item"><input type="checkbox" value="adl.edu.tw" onchange="renderPolicySandbox()"> <span>adl.edu.tw（教育部因材網）</span></label>
+                  <label class="check-item"><input type="checkbox" value="junyiacademy.org" onchange="renderPolicySandbox()"> <span>junyiacademy.org（均一教育平台）</span></label>
+                  <label class="check-item"><input type="checkbox" value="youtube.com" checked onchange="renderPolicySandbox()"> <span>youtube.com（影音網站）</span></label>
+                  <label class="check-item"><input type="checkbox" value="tiktok.com" checked onchange="renderPolicySandbox()"> <span>tiktok.com（短影音社群）</span></label>
+                </div>
+              </div>
+
+              <!-- Device Sandbox Testing -->
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+                  <span class="mono-label">載具端即時測試：點擊下方圖示驗證政策</span>
+                  <span class="tag" id="u5-schedule-badge">排程：一般上課時段</span>
+                </div>
+
+                <div class="tablet-frame">
+                  <div class="tablet-screen" style="min-height: auto;">
+                    <div class="tablet-status-bar">
+                      <span>主畫面圖示排列（標準教學版面）</span>
+                      <span id="u5-mode-summary">App黑名單 / 網址黑名單</span>
+                    </div>
+
+                    <div class="app-grid" id="u5-app-grid"></div>
+
+                    <div id="u5-app-test-result" class="tablet-lock-card" aria-live="polite">
+                      <div class="tablet-lock-org">點擊上方任一 App 圖示進行開啟測試</div>
+                      <div class="tablet-lock-msg">系統將依目前的「黑白名單」與「App 隱藏」政策回報是否允許執行。</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="layer-white" style="margin-top: var(--space-md);">
+                  <span class="mono-label">Safari 網址存取測試器</span>
+                  <div class="input-row" style="margin-top: var(--space-sm);">
+                    <div class="field-group">
+                      <label class="field-label" for="u5-test-url">選擇要開啟的網址</label>
+                      <select class="field-select" id="u5-test-url">
+                        <option value="adl.edu.tw">https://adl.edu.tw (教育部因材網)</option>
+                        <option value="junyiacademy.org">https://junyiacademy.org (均一教育平台)</option>
+                        <option value="youtube.com">https://youtube.com (YouTube)</option>
+                        <option value="tiktok.com">https://tiktok.com (TikTok)</option>
+                        <option value="wikipedia.org">https://wikipedia.org (維基百科)</option>
+                      </select>
+                    </div>
+                    <button type="button" class="btn btn-primary btn-compact" onclick="testUrlPolicy()">
+                      <i data-lucide="globe" aria-hidden="true"></i>
+                      <span>測試開啟網址</span>
+                    </button>
+                  </div>
+                  <div id="u5-url-result" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UNIT 06: Comprehensive Practice Quiz -->
+      <section class="unit-section" id="unit-6" style="border-bottom: none;">
+        <div class="unit-header">
+          <div>
+            <span class="mono-code">UNIT 06 // PRACTICE ASSESSMENT</span>
+            <h2 class="section-title">綜合實戰<strong>練習測驗</strong>（共 8 題）</h2>
+          </div>
+          <div class="btn-row" style="margin-top: 0;">
+            <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-quiz" onclick="resetQuiz(this)">
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              <span>清除答案重測</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="prose">
+          請依據前面單元的學習內容與實作體驗完成以下 8 題情境選擇題。每題選擇後按下「確認作答」，即可立即檢視詳解並紀錄得分。
+        </p>
+
+        <div id="quiz-container"></div>
+
+        <div class="layer" id="quiz-summary-panel" style="margin-top: var(--space-lg);" aria-live="polite">
+          <span class="mono-label">測驗作答統計</span>
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-md); margin-top: var(--space-xs);">
+            <div class="key-value" id="quiz-final-score">已作答 0 / 8 題</div>
+            <div id="quiz-mastery-msg" class="prose-muted">完成所有題目後將顯示各主題掌握度建議。</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="doc-footer">
+      <div>
+        資料來源：《SUDO MDM 載具管理系統操作指南》（SUDOMDM-MANUAL-tc-v2-202610）
+      </div>
+      <div>
+        學習進度與測驗結果將自動儲存於本筆記環境狀態中
+      </div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // Application State & Data (Backtick literals throughout for safety)
+    // =========================================================================
+    var ARCH_STEPS = [
+      {
+        code: `STEP 01 // CONSOLE OVERVIEW`,
+        title: `管理者登入與首頁資訊顯示板`,
+        desc: `登入 SUDO MDM 後，首頁資訊顯示板會彙整機構內所有納管載具的連線總覽、系統版本分布與近期指令執行概況。管理者可透過左側設定列快速切換載具管理、應用程式、描述檔、機構政策與排程管理等模組。`,
+        tips: [
+          `確認側邊設定列導覽：載具、應用程式、描述檔、機構政策、自動化部署。`,
+          `點選單一載具可檢視硬體序號（Serial）、電量、可用空間、已安裝 App 與最後回報時間。`
+        ]
+      },
+      {
+        code: `STEP 02 // USER & DEVICE GROUPING`,
+        title: `載具名稱與群組／標籤規劃`,
+        desc: `在派送任何資源前，先建立清晰的命名與分群架構。少量異動可使用「單台更名」；大批平板入庫或學期異動則採用「Excel 批量匯入」，系統將以載具序號為主鍵自動批次改名並歸入對應群組。`,
+        tips: [
+          `「群組（Group）」適合對應班級、平板推車或教師機等實體管理單位。`,
+          `「標籤（Tag）」適合跨群組標記，如雙語課程、考場借用或維修追蹤。`
+        ]
+      },
+      {
+        code: `STEP 03 // POLICIES & RESOURCES`,
+        title: `配置 App、描述檔與機構政策`,
+        desc: `依據各群組的教學需求準備派送內容：匯入 ASM 採購的 VPP 應用程式、建立 Wi-Fi 安全連線描述檔與鎖定畫面資產訊息，並設定主畫面圖示排列與網址／App 黑白名單。`,
+        tips: [
+          `VPP 授權免除學生登入個人 Apple ID，且刪除後授權可立即回收。`,
+          `透過描述檔標籤管理 Wi-Fi 與限制檔，可避免誤套用至不同校區。`
+        ]
+      },
+      {
+        code: `STEP 04 // DISPATCH & RETRY`,
+        title: `派送執行、排程與失敗重派機制`,
+        desc: `支援「個別載具操作」、「批量群組操作」與「自動化排程執行」。派送指令後應至指令檢視頁面確認執行結果；若遇載具關機或斷網導致失敗，待連線恢復後可直接點擊重派。`,
+        tips: [
+          `常見失敗原因為載具休眠離線、儲存空間不足或 VPP 剩餘授權數不足。`,
+          `可設定「課堂教師載具」，讓教師於課堂中配合已派送資源進行教學控管。`
+        ]
+      }
+    ];
+
+    var EXCEL_TEMPLATES = {
+      grade5: {
+        summary: `已解析 5 筆載具序號，欄位包含：SerialNumber、DeviceName、GroupName、Tags。比對結果：5 筆有效、0 筆重複序號。`,
+        rows: [
+          { serial: `DMP7X901Q1`, name: `501-學生機-01`, group: `五年級平板車A`, tags: [`資訊課專用`] },
+          { serial: `DMP7X902Q1`, name: `501-學生機-02`, group: `五年級平板車A`, tags: [`資訊課專用`] },
+          { serial: `DMP7X903Q1`, name: `501-學生機-03`, group: `五年級平板車A`, tags: [`資訊課專用`, `雙語教學`] },
+          { serial: `DMP7X904Q1`, name: `501-學生機-04`, group: `五年級平板車A`, tags: [`資訊課專用`] },
+          { serial: `DMP7X905Q1`, name: `501-教師主控機`, group: `課堂教師載具`, tags: [`資訊課專用`] }
+        ]
+      },
+      exam: {
+        summary: `已解析 5 筆載具序號（段考借用清冊），前 4 台將重新命名為考場編號並套用「測驗管制」標籤。比對結果：5 筆有效。`,
+        rows: [
+          { serial: `DMP7X901Q1`, name: `考場A-座號01`, group: `六年級平板車B`, tags: [`測驗管制`] },
+          { serial: `DMP7X902Q1`, name: `考場A-座號02`, group: `六年級平板車B`, tags: [`測驗管制`] },
+          { serial: `DMP7X903Q1`, name: `考場A-座號03`, group: `六年級平板車B`, tags: [`測驗管制`] },
+          { serial: `DMP7X904Q1`, name: `考場A-座號04`, group: `六年級平板車B`, tags: [`測驗管制`] },
+          { serial: `DMP7X905Q1`, name: `考場監考教師機`, group: `課堂教師載具`, tags: [`測驗管制`] }
+        ]
+      }
+    };
+
+    var APP_CATALOG = {
+      yinshai: { name: `因材網學習 App`, category: `VPP`, total: 30, used: 18, note: `VPP（ASM 免帳號靜默派送）` },
+      keynote: { name: `Keynote 簡報`, category: `VPP`, total: 30, used: 22, note: `VPP（ASM 免費大量授權）` },
+      adhoc_ar: { name: `校本 AR 生態觀察`, category: `AdHoc`, total: null, used: null, note: `AdHoc（校內開發測試版 .ipa 套件）` },
+      pdf_guide: { name: `資訊素養安全手冊.pdf`, category: `PDF`, total: null, used: null, note: `PDF 文件／電子書資源` }
+    };
+
+    var QUIZ_QUESTIONS = [
+      {
+        id: `q1`,
+        topic: `核心架構`,
+        question: `1. 在學校使用 SUDO MDM 派送 VPP 應用程式時，關於 Apple School Manager（ASM）與 SUDO MDM 的分工，下列敘述何者正確？`,
+        options: [
+          `ASM 負責採購並分配 VPP 授權數量，SUDO MDM 負責匯入憑證並執行派送與回收`,
+          `所有 VPP 授權必須先由學生用個人 Apple ID 購買，再由 SUDO MDM 統計`,
+          `SUDO MDM 只能派送電子書，VPP 應用程式只能透過 ASM 直接推播到學生桌面上`,
+          `ASM 僅用於更改學校標誌，與應用程式授權無關`
+        ],
+        correct: 0,
+        explanation: `ASM（Apple School Manager）負責機構帳號與 VPP 應用程式授權數量管理；將 VPP Token 匯入 SUDO MDM 後，即可由 MDM 系統進行免個人帳號的批量派送與回收。`
+      },
+      {
+        id: `q2`,
+        topic: `載具名稱與分群`,
+        question: `2. 新學期校內一次購入 120 台教學平板，資訊組長想依據「班級與座號」快速完成所有平板更名並分入不同群組，最有效率的操作方式為何？`,
+        options: [
+          `逐台開啟平板的「設定」手動輸入裝置名稱後等待同步`,
+          `匯出或建立包含載具序號、新名稱與群組的表格，透過「Excel 批量匯入」一次完成`,
+          `將所有平板設為相同名稱，再靠 Wi-Fi 密碼區分班級`,
+          `先遠端刪除所有內建 App，系統便會自動重新編號`
+        ],
+        correct: 1,
+        explanation: `SUDO MDM 支援「單台操作」與「Excel 批量匯入」兩種更名與分群方式。大量載具入庫時，透過 Excel 以載具序號對應名稱、群組與標籤進行批量匯入最省時且不易出錯。`
+      },
+      {
+        id: `q3`,
+        topic: `載具名稱與分群`,
+        question: `3. 在 SUDO MDM 中建立「載具群組（Group）」與「載具標籤（Tag）」時，下列哪一種規劃邏輯最符合實務管理需求？`,
+        options: [
+          `群組只能指派給教師載具，標籤只能指派給學生載具`,
+          `一台載具只能擁有一個標籤，但可以同時不屬於任何系統`,
+          `群組通常對應班級或平板推車等管理單位，標籤則用來做跨群組的彈性標記（如待檢修、雙語班）`,
+          `群組與標籤功能完全相同，僅是名稱翻譯不同`
+        ],
+        correct: 2,
+        explanation: `群組適合對應穩定的管理分組（如年級班別、平板車），而標籤則可複選標記跨群組特徵（如「電池待檢修」、「資訊競賽用」），方便快速篩選派送。`
+      },
+      {
+        id: `q4`,
+        topic: `App 派送與遠端刪除`,
+        question: `4. 學校與大學合作開發了一款尚未上架至 App Store 的「校本 AR 生態觀察」測試版 .ipa 軟體，欲透過 SUDO MDM 派送給五年級平板，應選擇哪一類應用程式？`,
+        options: [
+          `VPP 應用程式`,
+          `AdHoc 應用程式`,
+          `PDF 電子書文件`,
+          `Wi-Fi 描述檔`
+        ],
+        correct: 1,
+        explanation: `SUDO MDM 將應用程式分為 VPP（大量授權）、APP（公開商店）與 AdHoc（內部／測試打包套件）。未上架 App Store 的自製測試版 .ipa 應以 AdHoc 類別上傳派送。`
+      },
+      {
+        id: `q5`,
+        topic: `App 派送與遠端刪除`,
+        question: `5. 對「五年級平板車A」執行批量安裝 Keynote 後，指令檢視面板顯示 28 台「成功」、2 台「派送失敗（無回應）」，下列處置何者最正確？`,
+        options: [
+          `因為已有 2 台失敗，必須先把成功的那 28 台全部遠端刪除才能重來`,
+          `確認該 2 台平板已開機並連上 Wi-Fi 後，於指令檢視面板針對失敗項目點擊「重派」`,
+          `把該 2 台平板移出機構並重新跑 ASM 購買流程`,
+          `更換學校機構標誌即可自動修復失敗指令`
+        ],
+        correct: 1,
+        explanation: `當部分載具因休眠或離線導致派送失敗時，不影響已成功的載具。只需恢復失敗載具的網路連線，利用 SUDO MDM 的「指令派送結果檢視與失敗重派機制」補派即可。`
+      },
+      {
+        id: `q6`,
+        topic: `描述檔與鎖定畫面`,
+        question: `6. 新增校園學生平板用的 Wi-Fi 描述檔時，若要兼顧連線安全性與憑證加密防護，應避免選用下列哪種安全類型？`,
+        options: [
+          `WPA / WPA2 個人級（PSK）`,
+          `WPA2 / WPA3 企業級（802.1X）`,
+          `無（開放式網路）與舊式 WEP 加密`,
+          `以上皆不可用於校園網路`
+        ],
+        correct: 2,
+        explanation: `開放式網路（無密碼）與舊式 WEP 加密缺乏足夠防護力，容易遭到攔截或未授權連線；正式教學環境應優先採用 WPA/WPA2 PSK 或 WPA2/WPA3 企業級驗證。`
+      },
+      {
+        id: `q7`,
+        topic: `描述檔與鎖定畫面`,
+        question: `7. 為避免平板在跨班借用時混淆或遺失後無人知曉歸屬，管理者在設定鎖定畫面訊息與識別資訊時，最建議同時呈現哪兩項資訊？`,
+        options: [
+          `Wi-Fi 明碼密碼與管理者登入帳號`,
+          `學校／機構聯絡資訊（如教務處分機）與載具資產名稱變數（如 {DeviceName}）`,
+          `學生個人身分證字號與住家地址`,
+          `VPP Token 授權金鑰全文`
+        ],
+        correct: 1,
+        explanation: `鎖定畫面訊息屬於未解鎖即可見的公開螢幕區塊，最適合顯示「學校／機構名稱、拾獲聯絡電話」以及「載具資產編號（DeviceName）」，切勿顯示機敏密碼或個資。`
+      },
+      {
+        id: `q8`,
+        topic: `機構政策與黑白名單`,
+        question: `8. 段考線上測驗期間，監考規範要求平板「只能開啟測驗專用 App 與指定的兩個教育網站」，且「桌面上完全不能看到相機與 App Store 圖示」，應如何組合機構政策？`,
+        options: [
+          `App 設為黑名單僅勾選相機、網址設為黑名單僅勾選社群網站`,
+          `將 App 與網址皆設為「白名單模式」（僅允許測驗 App 與指定網站），並開啟「App 隱藏」隱藏相機與 App Store`,
+          `將所有平板從群組移除後再逐台遠端刪除系統設定`,
+          `僅更換主畫面圖示排列即可封鎖未授權網站`
+        ],
+        correct: 1,
+        explanation: `「只允許特定少數項目」需使用白名單模式（Allowlist）；而「桌面上完全看不到特定內建圖示」則須搭配機構政策中的「App 隱藏」功能。`
+      }
+    ];
+
+    var HOME_APPS = [
+      { id: `因材網`, name: `因材網`, cat: `VPP 教學` },
+      { id: `Keynote`, name: `Keynote`, cat: `VPP 簡報` },
+      { id: `Safari`, name: `Safari`, cat: `瀏覽器` },
+      { id: `YouTube`, name: `YouTube`, cat: `影音` },
+      { id: `遊戲試玩`, name: `遊戲試玩`, cat: `娛樂` },
+      { id: `相機`, name: `相機`, cat: `系統內建`, hideKey: `camera` },
+      { id: `App Store`, name: `App Store`, cat: `系統商店`, hideKey: `store` }
+    ];
+
+    var DEFAULT_STATE = {
+      completedLabs: {
+        naming: false,
+        app: false,
+        profile: false,
+        policy: false
+      },
+      orgName: `市立仁愛國小`,
+      devices: [
+        { serial: `DMP7X901Q1`, name: `iPad-預設01`, group: `未分組`, tags: [`資訊課專用`] },
+        { serial: `DMP7X902Q1`, name: `iPad-預設02`, group: `未分組`, tags: [] },
+        { serial: `DMP7X903Q1`, name: `iPad-預設03`, group: `未分組`, tags: [`雙語教學`] },
+        { serial: `DMP7X904Q1`, name: `iPad-預設04`, group: `未分組`, tags: [] },
+        { serial: `DMP7X905Q1`, name: `教師備用機`, group: `課堂教師載具`, tags: [] }
+      ],
+      labApp: {
+        device4Online: false,
+        didPush: false,
+        didRemoveOrRetry: false,
+        fleet: [
+          { name: `501-學生機-01`, online: true, apps: [`Keynote 簡報`] },
+          { name: `501-學生機-02`, online: true, apps: [`Keynote 簡報`] },
+          { name: `501-學生機-03`, online: true, apps: [`Keynote 簡報`] },
+          { name: `501-學生機-04`, online: false, apps: [] }
+        ],
+        logs: []
+      },
+      labProfile: {
+        profileName: `校園教室專用 Wi-Fi`,
+        profileTag: `教學區網路`,
+        ssid: `TANet-Campus-5G`,
+        security: `wpa2`,
+        lockOrg: `市立仁愛國民小學｜資訊組納管載具`,
+        lockMsg: `若拾獲本平板，請送回教務處資訊組或電洽 (02) 2345-6789`,
+        showDeviceVar: true
+      },
+      labPolicy: {
+        presetLabel: `排程：一般上課時段`,
+        testedApp: false,
+        testedUrl: false
+      },
+      quiz: {
+        selected: {},
+        checked: {}
+      }
+    };
+
+    var appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+    // =========================================================================
+    // Persistence Helpers (notebookAppApi)
+    // =========================================================================
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Graceful no-op if host rejects
+        }
+      }
+    }
+
+    async function loadPersistedState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.completedLabs) appState.completedLabs = Object.assign({}, DEFAULT_STATE.completedLabs, saved.completedLabs);
+            if (saved.orgName) appState.orgName = saved.orgName;
+            if (Array.isArray(saved.devices) && saved.devices.length === 5) appState.devices = saved.devices;
+            if (saved.labApp) appState.labApp = Object.assign({}, DEFAULT_STATE.labApp, saved.labApp);
+            if (saved.labProfile) appState.labProfile = Object.assign({}, DEFAULT_STATE.labProfile, saved.labProfile);
+            if (saved.labPolicy) appState.labPolicy = Object.assign({}, DEFAULT_STATE.labPolicy, saved.labPolicy);
+            if (saved.quiz) appState.quiz = Object.assign({}, DEFAULT_STATE.quiz, saved.quiz);
+          }
+        } catch (err) {
+          // Fallback to default state
+        }
+      }
+    }
+
+    // =========================================================================
+    // Header Metrics & Lab Badges
+    // =========================================================================
+    function updateHeaderMetrics() {
+      var doneCount = 0;
+      var keys = [`naming`, `app`, `profile`, `policy`];
+      for (var i = 0; i < keys.length; i++) {
+        if (appState.completedLabs[keys[i]]) doneCount++;
+      }
+
+      var elDone = document.getElementById(`metric-labs-done`);
+      if (elDone) elDone.textContent = doneCount + ` / 4`;
+
+      var elHelper = document.getElementById(`metric-labs-helper`);
+      if (elHelper) {
+        elHelper.textContent = doneCount === 4
+          ? `太棒了！您已完成全部 4 個互動操作實驗室`
+          : `已完成 ` + doneCount + ` 項實作，尚餘 ` + (4 - doneCount) + ` 項`;
+      }
+
+      var elOrg = document.getElementById(`metric-org-name`);
+      if (elOrg) elOrg.textContent = appState.orgName;
+
+      // Quiz score metric
+      var checkedKeys = Object.keys(appState.quiz.checked || {});
+      var correctCount = 0;
+      for (var j = 0; j < QUIZ_QUESTIONS.length; j++) {
+        var q = QUIZ_QUESTIONS[j];
+        if (appState.quiz.checked[q.id] && appState.quiz.selected[q.id] === q.correct) {
+          correctCount++;
+        }
+      }
+
+      var elQuiz = document.getElementById(`metric-quiz-score`);
+      var elQuizHelper = document.getElementById(`metric-quiz-helper`);
+      if (elQuiz) {
+        elQuiz.textContent = checkedKeys.length > 0 ? correctCount + ` / 8` : `-- / 8`;
+      }
+      if (elQuizHelper) {
+        elQuizHelper.textContent = checkedKeys.length === 8
+          ? `已完成全部 8 題測驗，答對 ` + correctCount + ` 題`
+          : `已批改 ` + checkedKeys.length + ` / 8 題`;
+      }
+
+      // Lab badges
+      updateLabBadge(`badge-lab-1`, appState.completedLabs.naming, `實作單元 1`);
+      updateLabBadge(`badge-lab-2`, appState.completedLabs.app, `實作單元 2`);
+      updateLabBadge(`badge-lab-3`, appState.completedLabs.profile, `實作單元 3`);
+      updateLabBadge(`badge-lab-4`, appState.completedLabs.policy, `實作單元 4`);
+    }
+
+    function updateLabBadge(id, isDone, prefix) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (isDone) {
+        el.className = `tag tag-ok`;
+        el.textContent = prefix + `：已完成`;
+      } else {
+        el.className = `tag`;
+        el.textContent = prefix + `：尚未完成`;
+      }
+    }
+
+    // =========================================================================
+    // Unit 1: Architecture Stepper
+    // =========================================================================
+    function selectArchStep(index) {
+      var step = ARCH_STEPS[index];
+      if (!step) return;
+
+      for (var i = 0; i < ARCH_STEPS.length; i++) {
+        var btn = document.getElementById(`arch-step-` + i);
+        if (btn) {
+          if (i === index) btn.classList.add(`is-active`);
+          else btn.classList.remove(`is-active`);
+        }
+      }
+
+      var elCode = document.getElementById(`arch-detail-code`);
+      var elTitle = document.getElementById(`arch-detail-title`);
+      var elDesc = document.getElementById(`arch-detail-desc`);
+      var elList = document.getElementById(`arch-detail-list`);
+
+      if (elCode) elCode.textContent = step.code;
+      if (elTitle) elTitle.textContent = step.title;
+      if (elDesc) elDesc.textContent = step.desc;
+      if (elList) {
+        elList.innerHTML = step.tips.map(function (t) {
+          return `<li>` + t + `</li>`;
+        }).join(``);
+      }
+    }
+
+    // =========================================================================
+    // Unit 2: Device Naming, Grouping & Org Logo
+    // =========================================================================
+    function switchU2Tab(tabName) {
+      var tabs = [`single`, `excel`, `logo`];
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        var btn = document.getElementById(`u2-tab-` + t);
+        var panel = document.getElementById(`u2-panel-` + t);
+        if (btn) {
+          if (t === tabName) btn.classList.add(`is-active`);
+          else btn.classList.remove(`is-active`);
+        }
+        if (panel) {
+          panel.hidden = t !== tabName;
+        }
+      }
+    }
+
+    function renderDeviceTable() {
+      var tbody = document.getElementById(`u2-device-tbody`);
+      var sel = document.getElementById(`u2-select-device`);
+      if (!tbody) return;
+
+      var selectedIdx = sel ? parseInt(sel.value, 10) : -1;
+
+      tbody.innerHTML = appState.devices.map(function (d, idx) {
+        var tagHtml = d.tags.length > 0
+          ? d.tags.map(function (tg) { return `<span class="tag">` + tg + `</span>`; }).join(``)
+          : `<span class="tag tag-neutral">無標籤</span>`;
+        var rowCls = idx === selectedIdx ? `is-selected` : ``;
+        return `<tr class="` + rowCls + `">
+          <td><span class="mono-code">` + d.serial + `</span></td>
+          <td><strong>` + escapeHtml(d.name) + `</strong></td>
+          <td>` + escapeHtml(d.group) + `</td>
+          <td><div class="tag-row">` + tagHtml + `</div></td>
+        </tr>`;
+      }).join(``);
+
+      if (sel) {
+        var currentVal = sel.value;
+        sel.innerHTML = appState.devices.map(function (d, idx) {
+          return `<option value="` + idx + `">` + d.serial + ` (目前：` + escapeHtml(d.name) + `)</option>`;
+        }).join(``);
+        sel.value = currentVal || `0`;
+      }
+    }
+
+    function loadSelectedDevice() {
+      var sel = document.getElementById(`u2-select-device`);
+      var nameInput = document.getElementById(`u2-input-name`);
+      var groupSel = document.getElementById(`u2-select-group`);
+      if (!sel || !nameInput || !groupSel) return;
+
+      var idx = parseInt(sel.value, 10);
+      var dev = appState.devices[idx];
+      if (!dev) return;
+
+      nameInput.value = dev.name;
+      var groupFound = false;
+      for (var i = 0; i < groupSel.options.length; i++) {
+        if (groupSel.options[i].value === dev.group) {
+          groupFound = true;
+          break;
+        }
+      }
+      if (!groupFound) {
+        var opt = document.createElement(`option`);
+        opt.value = dev.group;
+        opt.textContent = dev.group;
+        groupSel.appendChild(opt);
+      }
+      groupSel.value = dev.group;
+
+      var checkboxes = document.querySelectorAll(`input[name="u2-tag"]`);
+      for (var j = 0; j < checkboxes.length; j++) {
+        checkboxes[j].checked = dev.tags.indexOf(checkboxes[j].value) !== -1;
+      }
+      renderDeviceTable();
+    }
+
+    function applySingleDeviceUpdate() {
+      var sel = document.getElementById(`u2-select-device`);
+      var nameInput = document.getElementById(`u2-input-name`);
+      var groupSel = document.getElementById(`u2-select-group`);
+      var fb = document.getElementById(`u2-feedback`);
+      var lastAct = document.getElementById(`u2-last-action`);
+      if (!sel || !nameInput || !groupSel || !fb) return;
+
+      var newName = nameInput.value.trim();
+      if (!newName) {
+        nameInput.classList.add(`is-error`);
+        fb.innerHTML = `<div class="notice notice-err"><strong>名稱不可空白：</strong>請輸入有效的載具名稱（例：501-學生機-01）。</div>`;
+        return;
+      }
+      nameInput.classList.remove(`is-error`);
+
+      var idx = parseInt(sel.value, 10);
+      var tags = [];
+      var checkboxes = document.querySelectorAll(`input[name="u2-tag"]`);
+      for (var i = 0; i < checkboxes.length; i++) {
+        if (checkboxes[i].checked) tags.push(checkboxes[i].value);
+      }
+
+      appState.devices[idx].name = newName;
+      appState.devices[idx].group = groupSel.value;
+      appState.devices[idx].tags = tags;
+      appState.completedLabs.naming = true;
+
+      if (lastAct) lastAct.textContent = `已單台更新：` + appState.devices[idx].serial;
+      fb.innerHTML = `<div class="notice notice-ok"><strong>已套用變更：</strong>序號 ` + appState.devices[idx].serial + ` 已更名為「` + escapeHtml(newName) + `」，並指派至「` + escapeHtml(groupSel.value) + `」。</div>`;
+
+      renderDeviceTable();
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    function previewExcelTemplate() {
+      var sel = document.getElementById(`u2-excel-preset`);
+      var sum = document.getElementById(`u2-excel-summary`);
+      if (!sel || !sum) return;
+      var tpl = EXCEL_TEMPLATES[sel.value];
+      if (tpl) sum.textContent = tpl.summary;
+    }
+
+    function executeExcelBatchImport() {
+      var sel = document.getElementById(`u2-excel-preset`);
+      var fb = document.getElementById(`u2-feedback`);
+      var lastAct = document.getElementById(`u2-last-action`);
+      if (!sel || !fb) return;
+
+      var tpl = EXCEL_TEMPLATES[sel.value];
+      if (!tpl) return;
+
+      appState.devices = tpl.rows.map(function (r) {
+        return {
+          serial: r.serial,
+          name: r.name,
+          group: r.group,
+          tags: r.tags.slice()
+        };
+      });
+      appState.completedLabs.naming = true;
+
+      if (lastAct) lastAct.textContent = `Excel 批量匯入 5 筆成功`;
+      fb.innerHTML = `<div class="notice notice-ok"><strong>Excel 批量匯入完成：</strong>已依序號批次更新 5 台載具名稱、群組與標籤設定。</div>`;
+
+      renderDeviceTable();
+      loadSelectedDevice();
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    function updateOrgPreview() {
+      var sel = document.getElementById(`u2-select-org`);
+      var title = document.getElementById(`u2-logo-title`);
+      var code = document.getElementById(`u2-logo-code`);
+      if (!sel || !title || !code) return;
+
+      var map = {
+        '市立仁愛國小': `識別代碼：RAES-MDM`,
+        '市立實驗國中': `識別代碼：EXJH-MDM`,
+        '縣立數位學習中心': `識別代碼：DLC-MDM`
+      };
+      title.textContent = sel.value;
+      code.textContent = map[sel.value] || `識別代碼：SUDO-MDM`;
+    }
+
+    function saveOrgLogo() {
+      var sel = document.getElementById(`u2-select-org`);
+      var fb = document.getElementById(`u2-feedback`);
+      if (!sel || !fb) return;
+
+      appState.orgName = sel.value;
+      appState.completedLabs.naming = true;
+      fb.innerHTML = `<div class="notice notice-ok"><strong>機構標誌已更新：</strong>系統已切換機構識別為「` + escapeHtml(sel.value) + `」，並同步更新於頁首摘要。</div>`;
+
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    // =========================================================================
+    // Unit 3: App Deployment, Remote Removal & Retry
+    // =========================================================================
+    function updateAppDetailInfo() {
+      var sel = document.getElementById(`u3-app`);
+      var meta = document.getElementById(`u3-app-meta-text`);
+      if (!sel || !meta) return;
+
+      var item = APP_CATALOG[sel.value];
+      if (!item) return;
+
+      if (item.category === `VPP`) {
+        var installedCount = 0;
+        for (var i = 0; i < appState.labApp.fleet.length; i++) {
+          if (appState.labApp.fleet[i].apps.indexOf(item.name) !== -1) installedCount++;
+        }
+        var remain = item.total - item.used;
+        meta.textContent = `類別：` + item.note + `｜可用剩餘授權：` + remain + ` / ` + item.total + ` 份`;
+      } else {
+        meta.textContent = `類別：` + item.note + `｜無授權份數限制`;
+      }
+    }
+
+    function renderU3Tables() {
+      var fleetBody = document.getElementById(`u3-fleet-tbody`);
+      var logBody = document.getElementById(`u3-log-tbody`);
+      var offlineBtnText = document.getElementById(`u3-offline-btn-text`);
+      var retryBtn = document.getElementById(`u3-retry-btn`);
+
+      if (fleetBody) {
+        fleetBody.innerHTML = appState.labApp.fleet.map(function (dev) {
+          var statusTag = dev.online
+            ? `<span class="tag tag-ok">Wi-Fi 在線</span>`
+            : `<span class="tag tag-err">離線休眠中</span>`;
+          var appsHtml = dev.apps.length > 0
+            ? dev.apps.map(function (a) { return `<span class="tag">` + escapeHtml(a) + `</span>`; }).join(``)
+            : `<span class="tag tag-neutral">無管理資源</span>`;
+          return `<tr>
+            <td><strong>` + escapeHtml(dev.name) + `</strong></td>
+            <td>` + statusTag + `</td>
+            <td><div class="tag-row">` + appsHtml + `</div></td>
+          </tr>`;
+        }).join(``);
+      }
+
+      var failCount = 0;
+      if (logBody) {
+        if (appState.labApp.logs.length === 0) {
+          logBody.innerHTML = `<tr><td colspan="4" style="color: var(--on-surface-variant);">尚未發送指令，請從左側選擇目標並點擊「派送安裝至目標」或「遠端刪除 App」。</td></tr>`;
+        } else {
+          logBody.innerHTML = appState.labApp.logs.slice(0, 8).map(function (log) {
+            var resTag = ``;
+            if (log.status === `成功`) {
+              resTag = `<span class="tag tag-ok">成功</span>`;
+            } else {
+              failCount++;
+              resTag = `<span class="tag tag-err">失敗（載具無回應）</span>`;
+            }
+            return `<tr>
+              <td>` + escapeHtml(log.target) + `</td>
+              <td>` + escapeHtml(log.action) + `</td>
+              <td>` + escapeHtml(log.appName) + `</td>
+              <td>` + resTag + `</td>
+            </tr>`;
+          }).join(``);
+        }
+      }
+
+      var totalFailed = 0;
+      for (var i = 0; i < appState.labApp.logs.length; i++) {
+        if (appState.labApp.logs[i].status !== `成功`) totalFailed++;
+      }
+
+      if (offlineBtnText) {
+        offlineBtnText.textContent = appState.labApp.device4Online
+          ? `模擬 501-學生機-04 離線`
+          : `喚醒 501-學生機-04 連線`;
+      }
+      if (retryBtn) {
+        retryBtn.innerHTML = `<i data-lucide="refresh-cw" aria-hidden="true"></i><span>失敗重派（` + totalFailed + `）</span>`;
+        retryBtn.disabled = totalFailed === 0;
+        refreshIcons();
+      }
+    }
+
+    function dispatchAppCommand(actionType) {
+      var targetSel = document.getElementById(`u3-target`);
+      var appSel = document.getElementById(`u3-app`);
+      var fb = document.getElementById(`u3-feedback`);
+      if (!targetSel || !appSel || !fb) return;
+
+      var item = APP_CATALOG[appSel.value];
+      if (!item) return;
+
+      var targetIndices = targetSel.value === `group` ? [0, 1, 2, 3] : [0];
+      var actionLabel = actionType === `install` ? `派送安裝` : `遠端刪除`;
+      var okCount = 0;
+      var failCount = 0;
+
+      for (var i = 0; i < targetIndices.length; i++) {
+        var dev = appState.labApp.fleet[targetIndices[i]];
+        var success = dev.online;
+
+        if (success) {
+          okCount++;
+          var pos = dev.apps.indexOf(item.name);
+          if (actionType === `install` && pos === -1) {
+            dev.apps.push(item.name);
+          } else if (actionType === `remove` && pos !== -1) {
+            dev.apps.splice(pos, 1);
+          }
+          appState.labApp.logs.unshift({
+            target: dev.name,
+            action: actionLabel,
+            appName: item.name,
+            appAction: actionType,
+            status: `成功`
+          });
+        } else {
+          failCount++;
+          appState.labApp.logs.unshift({
+            target: dev.name,
+            action: actionLabel,
+            appName: item.name,
+            appAction: actionType,
+            status: `失敗`
+          });
+        }
+      }
+
+      if (appState.labApp.logs.length > 16) {
+        appState.labApp.logs = appState.labApp.logs.slice(0, 16);
+      }
+
+      if (actionType === `install`) appState.labApp.didPush = true;
+      if (actionType === `remove`) appState.labApp.didRemoveOrRetry = true;
+      if (appState.labApp.didPush && appState.labApp.didRemoveOrRetry) {
+        appState.completedLabs.app = true;
+      }
+
+      if (failCount > 0) {
+        fb.innerHTML = `<div class="notice notice-warn"><strong>部分指令派送失敗：</strong>成功 ` + okCount + ` 台、失敗 ` + failCount + ` 台（目標載具離線）。請先「喚醒 501-學生機-04 連線」，再點擊「失敗重派」補送指令。</div>`;
+      } else {
+        var extraHint = !appState.completedLabs.app
+          ? ` 再試一次「遠端刪除 App」或「失敗重派」即可完成本單元實作！`
+          : ``;
+        fb.innerHTML = `<div class="notice notice-ok"><strong>指令執行成功：</strong>已對 ` + okCount + ` 台載具完成「` + actionLabel + `： ` + escapeHtml(item.name) + `」。` + extraHint + `</div>`;
+      }
+
+      renderU3Tables();
+      updateAppDetailInfo();
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    function toggleDevice4Online() {
+      appState.labApp.device4Online = !appState.labApp.device4Online;
+      appState.labApp.fleet[3].online = appState.labApp.device4Online;
+      var fb = document.getElementById(`u3-feedback`);
+      if (fb) {
+        fb.innerHTML = appState.labApp.device4Online
+          ? `<div class="notice"><strong>501-學生機-04 已連線：</strong>現在可以點擊「失敗重派」補送先前失敗的指令。</div>`
+          : `<div class="notice"><strong>501-學生機-04 已設為離線：</strong>派送群組指令時將會觸發失敗紀錄。</div>`;
+      }
+      renderU3Tables();
+      persistState();
+    }
+
+    function retryFailedCommands() {
+      var fb = document.getElementById(`u3-feedback`);
+      var retried = 0;
+      var stillFailed = 0;
+
+      for (var i = 0; i < appState.labApp.logs.length; i++) {
+        var log = appState.labApp.logs[i];
+        if (log.status !== `成功`) {
+          var dev = null;
+          for (var d = 0; d < appState.labApp.fleet.length; d++) {
+            if (appState.labApp.fleet[d].name === log.target) {
+              dev = appState.labApp.fleet[d];
+              break;
+            }
+          }
+          if (dev && dev.online) {
+            log.status = `成功`;
+            retried++;
+            var pos = dev.apps.indexOf(log.appName);
+            if (log.appAction === `install` && pos === -1) dev.apps.push(log.appName);
+            if (log.appAction === `remove` && pos !== -1) dev.apps.splice(pos, 1);
+          } else {
+            stillFailed++;
+          }
+        }
+      }
+
+      if (retried > 0) {
+        appState.labApp.didRemoveOrRetry = true;
+        if (appState.labApp.didPush) appState.completedLabs.app = true;
+      }
+
+      if (fb) {
+        if (stillFailed > 0 && retried === 0) {
+          fb.innerHTML = `<div class="notice notice-err"><strong>重派仍失敗：</strong>載具依然處於離線狀態，請先點擊「喚醒 501-學生機-04 連線」再試。</div>`;
+        } else {
+          fb.innerHTML = `<div class="notice notice-ok"><strong>失敗重派完成：</strong>已成功補派 ` + retried + ` 筆失敗指令，載具狀態已同步。</div>`;
+        }
+      }
+
+      renderU3Tables();
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    // =========================================================================
+    // Unit 4: Configuration Profiles & Lock Screen Message
+    // =========================================================================
+    function handleSecurityChange() {
+      var secSel = document.getElementById(`u4-security`);
+      var passInput = document.getElementById(`u4-wifi-pass`);
+      var hint = document.getElementById(`u4-pass-hint`);
+      if (!secSel || !passInput || !hint) return;
+
+      if (secSel.value === `none`) {
+        passInput.disabled = true;
+        passInput.value = ``;
+        hint.textContent = `開放式網路無須密碼（不建議用於正式教學環境）`;
+      } else if (secSel.value === `enterprise`) {
+        passInput.disabled = false;
+        if (!passInput.value) passInput.value = `RadiusCert2026`;
+        hint.textContent = `企業級驗證將搭配帳號憑證或 RADIUS 伺服器驗證`;
+      } else if (secSel.value === `wep`) {
+        passInput.disabled = false;
+        if (!passInput.value) passInput.value = `12345`;
+        hint.textContent = `WEP 為舊式弱加密，僅相容老舊基地台`;
+      } else {
+        passInput.disabled = false;
+        if (!passInput.value) passInput.value = `EduTablet2026`;
+        hint.textContent = `WPA/WPA2 個人級建議至少 8 碼英數混合`;
+      }
+      updateProfilePreview();
+    }
+
+    function updateProfilePreview() {
+      var ssidInput = document.getElementById(`u4-ssid`);
+      var secSel = document.getElementById(`u4-security`);
+      var orgInput = document.getElementById(`u4-lock-org`);
+      var msgInput = document.getElementById(`u4-lock-msg`);
+      var showVar = document.getElementById(`u4-show-device-var`);
+
+      var prevSsid = document.getElementById(`u4-preview-ssid`);
+      var tabletSsid = document.getElementById(`u4-tablet-ssid`);
+      var secTag = document.getElementById(`u4-sec-tag`);
+      var secDesc = document.getElementById(`u4-sec-desc`);
+      var lockIcon = document.getElementById(`u4-lock-icon`);
+      var prevOrg = document.getElementById(`u4-preview-lock-org`);
+      var prevMsg = document.getElementById(`u4-preview-lock-msg`);
+      var prevVar = document.getElementById(`u4-preview-lock-var`);
+
+      var ssidVal = ssidInput ? (ssidInput.value.trim() || `未設定 SSID`) : `TANet-Campus-5G`;
+      if (prevSsid) prevSsid.textContent = ssidVal;
+      if (tabletSsid) tabletSsid.textContent = `Wi-Fi: ` + ssidVal;
+
+      if (secSel && secTag && secDesc) {
+        var sec = secSel.value;
+        if (sec === `wpa2`) {
+          secTag.className = `tag tag-ok`;
+          secTag.textContent = `加密連線安全`;
+          secDesc.textContent = `使用 WPA/WPA2 PSK 密碼驗證，圖示旁顯示「鎖頭」標誌，為校園平板最常見的安全無線網路設定。`;
+          if (lockIcon) lockIcon.style.display = `inline-block`;
+        } else if (sec === `enterprise`) {
+          secTag.className = `tag tag-ok`;
+          secTag.textContent = `最高企業級防護`;
+          secDesc.textContent = `使用 WPA2/WPA3 Enterprise（802.1X）驗證，圖示顯示「鎖頭」，適合跨棟大樓漫遊與身份認證。`;
+          if (lockIcon) lockIcon.style.display = `inline-block`;
+        } else if (sec === `wep`) {
+          secTag.className = `tag tag-warn`;
+          secTag.textContent = `弱加密警示`;
+          secDesc.textContent = `WEP 加密強度不足，雖有鎖頭圖示但易被破解，建議升級無線基地台為 WPA2 以上。`;
+          if (lockIcon) lockIcon.style.display = `inline-block`;
+        } else {
+          secTag.className = `tag tag-err`;
+          secTag.textContent = `開放式無加密`;
+          secDesc.textContent = `圖示無鎖頭標誌，連線資料未經加密保護，不建議在教學載具正式使用。`;
+          if (lockIcon) lockIcon.style.display = `none`;
+        }
+      }
+
+      if (prevOrg && orgInput) prevOrg.textContent = orgInput.value.trim() || `（未設定機構標頭）`;
+      if (prevMsg && msgInput) prevMsg.textContent = msgInput.value.trim() || `（未設定聯絡訊息）`;
+      if (prevVar && showVar) {
+        var sampleName = appState.devices[0] ? appState.devices[0].name : `501-學生機-01`;
+        prevVar.style.display = showVar.checked ? `block` : `none`;
+        prevVar.textContent = `載具資產編號：` + sampleName;
+      }
+    }
+
+    function pushProfileSettings() {
+      var ssidInput = document.getElementById(`u4-ssid`);
+      var secSel = document.getElementById(`u4-security`);
+      var passInput = document.getElementById(`u4-wifi-pass`);
+      var orgInput = document.getElementById(`u4-lock-org`);
+      var msgInput = document.getElementById(`u4-lock-msg`);
+      var fb = document.getElementById(`u4-feedback`);
+      if (!ssidInput || !secSel || !passInput || !orgInput || !msgInput || !fb) return;
+
+      var ssid = ssidInput.value.trim();
+      var pass = passInput.value;
+      var org = orgInput.value.trim();
+      var msg = msgInput.value.trim();
+
+      ssidInput.classList.remove(`is-error`);
+      passInput.classList.remove(`is-error`);
+
+      if (!ssid) {
+        ssidInput.classList.add(`is-error`);
+        fb.innerHTML = `<div class="notice notice-err"><strong>缺少 Wi-Fi SSID：</strong>請輸入要自動連線的無線網路名稱。</div>`;
+        return;
+      }
+      if (secSel.value === `wpa2` && pass.length < 8) {
+        passInput.classList.add(`is-error`);
+        fb.innerHTML = `<div class="notice notice-err"><strong>密碼長度不足：</strong>WPA/WPA2 個人級密碼至少需要 8 個字元。</div>`;
+        return;
+      }
+      if (!org || !msg) {
+        fb.innerHTML = `<div class="notice notice-err"><strong>鎖定畫面資訊不完整：</strong>請填寫機構名稱與遺失聯絡訊息，以確保資產識別有效。</div>`;
+        return;
+      }
+
+      appState.labProfile = {
+        profileName: document.getElementById(`u4-profile-name`).value.trim() || `Wi-Fi 描述檔`,
+        profileTag: document.getElementById(`u4-profile-tag`).value.trim() || `無標籤`,
+        ssid: ssid,
+        security: secSel.value,
+        lockOrg: org,
+        lockMsg: msg,
+        showDeviceVar: document.getElementById(`u4-show-device-var`).checked
+      };
+      appState.completedLabs.profile = true;
+
+      var warnSuffix = (secSel.value === `none` || secSel.value === `wep`)
+        ? `（注意：目前選擇的安全等級偏低，實務上建議改用 WPA2 以上）`
+        : ``;
+
+      fb.innerHTML = `<div class="notice notice-ok"><strong>描述檔與鎖定訊息已派送：</strong>「` + escapeHtml(appState.labProfile.profileName) + `」（標籤：` + escapeHtml(appState.labProfile.profileTag) + `）已推播至載具端。` + warnSuffix + `</div>`;
+
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    // =========================================================================
+    // Unit 5: Institutional Policy, Allowlist/Blocklist & Home Screen
+    // =========================================================================
+    function applyPolicyPreset(preset) {
+      var appMode = document.getElementById(`u5-app-mode`);
+      var urlMode = document.getElementById(`u5-url-mode`);
+      var hideCam = document.getElementById(`u5-hide-camera`);
+      var hideStore = document.getElementById(`u5-hide-store`);
+      var schedBadge = document.getElementById(`u5-schedule-badge`);
+      if (!appMode || !urlMode || !hideCam || !hideStore) return;
+
+      var appChecks = document.querySelectorAll(`#u5-app-checks input[type="checkbox"]`);
+      var urlChecks = document.querySelectorAll(`#u5-url-checks input[type="checkbox"]`);
+
+      if (preset === `normal`) {
+        appMode.value = `blocklist`;
+        urlMode.value = `blocklist`;
+        hideCam.checked = false;
+        hideStore.checked = true;
+        setCheckedValues(appChecks, [`YouTube`, `遊戲試玩`]);
+        setCheckedValues(urlChecks, [`youtube.com`, `tiktok.com`]);
+        appState.labPolicy.presetLabel = `排程：一般上課時段`;
+      } else if (preset === `exam`) {
+        appMode.value = `allowlist`;
+        urlMode.value = `allowlist`;
+        hideCam.checked = true;
+        hideStore.checked = true;
+        setCheckedValues(appChecks, [`因材網`, `Safari`]);
+        setCheckedValues(urlChecks, [`adl.edu.tw`, `junyiacademy.org`]);
+        appState.labPolicy.presetLabel = `排程：段考鎖定模式`;
+      } else if (preset === `teacher`) {
+        appMode.value = `blocklist`;
+        urlMode.value = `blocklist`;
+        hideCam.checked = false;
+        hideStore.checked = false;
+        setCheckedValues(appChecks, [`遊戲試玩`]);
+        setCheckedValues(urlChecks, [`tiktok.com`]);
+        appState.labPolicy.presetLabel = `身份：課堂教師載具`;
+      }
+
+      if (schedBadge) schedBadge.textContent = appState.labPolicy.presetLabel;
+      renderPolicySandbox();
+      persistState();
+    }
+
+    function setCheckedValues(nodeList, valuesArr) {
+      for (var i = 0; i < nodeList.length; i++) {
+        nodeList[i].checked = valuesArr.indexOf(nodeList[i].value) !== -1;
+      }
+    }
+
+    function getCheckedValues(selector) {
+      var list = document.querySelectorAll(selector);
+      var out = [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].checked) out.push(list[i].value);
+      }
+      return out;
+    }
+
+    function renderPolicySandbox() {
+      var appMode = document.getElementById(`u5-app-mode`);
+      var urlMode = document.getElementById(`u5-url-mode`);
+      var hideCam = document.getElementById(`u5-hide-camera`);
+      var hideStore = document.getElementById(`u5-hide-store`);
+      var appLabel = document.getElementById(`u5-app-list-label`);
+      var modeSummary = document.getElementById(`u5-mode-summary`);
+      var grid = document.getElementById(`u5-app-grid`);
+      if (!appMode || !urlMode || !grid) return;
+
+      var isAppAllow = appMode.value === `allowlist`;
+      if (appLabel) {
+        appLabel.textContent = isAppAllow
+          ? `勾選列入白名單（僅允許開啟）的 App：`
+          : `勾選列入黑名單（禁止開啟）的 App：`;
+      }
+      if (modeSummary) {
+        modeSummary.textContent = (isAppAllow ? `App白名單` : `App黑名單`) + ` / ` + (urlMode.value === `allowlist` ? `網址白名單` : `網址黑名單`);
+      }
+
+      var checkedApps = getCheckedValues(`#u5-app-checks input[type="checkbox"]`);
+
+      grid.innerHTML = HOME_APPS.map(function (app) {
+        var isHidden = (app.hideKey === `camera` && hideCam && hideCam.checked)
+          || (app.hideKey === `store` && hideStore && hideStore.checked);
+
+        var allowed = true;
+        if (app.hideKey === undefined) {
+          allowed = isAppAllow
+            ? checkedApps.indexOf(app.id) !== -1
+            : checkedApps.indexOf(app.id) === -1;
+        } else {
+          // System built-in apps follow allowlist if allowlist mode is strict
+          allowed = isAppAllow ? false : true;
+        }
+
+        var cls = `app-tile` + (isHidden ? ` is-hidden` : ``) + (!allowed ? ` is-blocked` : ``);
+        var statusTxt = allowed ? `允許開啟` : `政策封鎖`;
+        return `<button type="button" class="` + cls + `" onclick="testAppLaunch('` + app.id + `', ` + allowed + `)">
+          <span class="app-tile-cat">` + app.cat + `</span>
+          <span class="app-tile-name">` + app.name + `</span>
+          <span class="app-tile-cat">` + statusTxt + `</span>
+        </button>`;
+      }).join(``);
+    }
+
+    function testAppLaunch(appId, isAllowed) {
+      var resBox = document.getElementById(`u5-app-test-result`);
+      var appMode = document.getElementById(`u5-app-mode`);
+      if (!resBox || !appMode) return;
+
+      var modeName = appMode.value === `allowlist` ? `白名單模式` : `黑名單模式`;
+      if (isAllowed) {
+        resBox.innerHTML = `<div class="tablet-lock-org">允許開啟：` + escapeHtml(appId) + `</div>
+          <div class="tablet-lock-msg">在目前的「` + modeName + `」與 App 隱藏設定下，此應用程式可正常於載具上啟動。</div>`;
+      } else {
+        resBox.innerHTML = `<div class="tablet-lock-org">已遭機構政策封鎖：` + escapeHtml(appId) + `</div>
+          <div class="tablet-lock-msg">目前的「` + modeName + `」不允許執行此 App。若需要於桌面上徹底隱藏系統 App（如相機或 App Store），請勾選左側「App 隱藏設定」。</div>`;
+      }
+
+      appState.labPolicy.testedApp = true;
+      checkPolicyLabCompletion();
+    }
+
+    function testUrlPolicy() {
+      var urlSel = document.getElementById(`u5-test-url`);
+      var urlMode = document.getElementById(`u5-url-mode`);
+      var resBox = document.getElementById(`u5-url-result`);
+      if (!urlSel || !urlMode || !resBox) return;
+
+      var domain = urlSel.value;
+      var checkedUrls = getCheckedValues(`#u5-url-checks input[type="checkbox"]`);
+      var isAllowMode = urlMode.value === `allowlist`;
+      var allowed = isAllowMode
+        ? checkedUrls.indexOf(domain) !== -1
+        : checkedUrls.indexOf(domain) === -1;
+
+      if (allowed) {
+        resBox.innerHTML = `<div class="notice notice-ok"><strong>允許連線（` + escapeHtml(domain) + `）：</strong>符合目前網址` + (isAllowMode ? `白名單` : `黑名單`) + `規範，Safari 可正常載入頁面。</div>`;
+      } else {
+        resBox.innerHTML = `<div class="notice notice-err"><strong>網址受管制封鎖（` + escapeHtml(domain) + `）：</strong>` + (isAllowMode ? `該網域未列入白名單允許清單中。` : `該網域已被列入黑名單禁止存取。`) + `</div>`;
+      }
+
+      appState.labPolicy.testedUrl = true;
+      checkPolicyLabCompletion();
+    }
+
+    function checkPolicyLabCompletion() {
+      if (appState.labPolicy.testedApp && appState.labPolicy.testedUrl) {
+        appState.completedLabs.policy = true;
+        updateHeaderMetrics();
+        persistState();
+      } else {
+        persistState();
+      }
+    }
+
+    // =========================================================================
+    // Unit 6: Interactive Quiz
+    // =========================================================================
+    function renderQuiz() {
+      var container = document.getElementById(`quiz-container`);
+      if (!container) return;
+
+      container.innerHTML = QUIZ_QUESTIONS.map(function (q, qIdx) {
+        var userChoice = appState.quiz.selected[q.id];
+        var isChecked = !!appState.quiz.checked[q.id];
+        var isCorrect = isChecked && userChoice === q.correct;
+
+        var cardCls = `quiz-card` + (isChecked ? (isCorrect ? ` is-correct` : ` is-wrong`) : ``);
+        var optsHtml = q.options.map(function (optText, optIdx) {
+          var checkedAttr = userChoice === optIdx ? `checked` : ``;
+          var disabledAttr = isChecked ? `disabled` : ``;
+          return `<label class="quiz-opt">
+            <input type="radio" name="` + q.id + `" value="` + optIdx + `" ` + checkedAttr + ` ` + disabledAttr + ` onchange="selectQuizOption('` + q.id + `', ` + optIdx + `)">
+            <span>` + escapeHtml(optText) + `</span>
+          </label>`;
+        }).join(``);
+
+        var feedbackHtml = ``;
+        if (isChecked) {
+          feedbackHtml = isCorrect
+            ? `<div class="notice notice-ok"><strong>回答正確！</strong>` + escapeHtml(q.explanation) + `</div>`
+            : `<div class="notice notice-err"><strong>再確認一下：</strong>正確答案為「` + escapeHtml(q.options[q.correct]) + `」。` + escapeHtml(q.explanation) + `</div>`;
+        }
+
+        var btnHtml = !isChecked
+          ? `<div class="btn-row"><button type="button" class="btn btn-primary btn-compact" onclick="checkQuizQuestion('` + q.id + `')"><span>確認作答</span></button></div>`
+          : ``;
+
+        return `<article class="` + cardCls + `" id="card-` + q.id + `">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="mono-code">QUESTION 0` + (qIdx + 1) + ` // ` + q.topic + `</span>
+            ` + (isChecked ? (isCorrect ? `<span class="tag tag-ok">答對</span>` : `<span class="tag tag-err">答錯</span>`) : `<span class="tag tag-neutral">未批改</span>`) + `
+          </div>
+          <h3 class="quiz-q-title">` + escapeHtml(q.question) + `</h3>
+          <div class="quiz-options">` + optsHtml + `</div>
+          ` + btnHtml + `
+          <div id="quiz-err-` + q.id + `" aria-live="polite"></div>
+          ` + feedbackHtml + `
+        </article>`;
+      }).join(``);
+
+      updateQuizSummary();
+    }
+
+    function selectQuizOption(qid, optIdx) {
+      appState.quiz.selected[qid] = optIdx;
+      var errEl = document.getElementById(`quiz-err-` + qid);
+      if (errEl) errEl.innerHTML = ``;
+      persistState();
+    }
+
+    function checkQuizQuestion(qid) {
+      if (appState.quiz.selected[qid] === undefined) {
+        var errEl = document.getElementById(`quiz-err-` + qid);
+        if (errEl) {
+          errEl.innerHTML = `<div class="notice notice-warn">請先點選一個選項再按「確認作答」。</div>`;
+        }
+        return;
+      }
+      appState.quiz.checked[qid] = true;
+      renderQuiz();
+      updateHeaderMetrics();
+      persistState();
+    }
+
+    function updateQuizSummary() {
+      var scoreEl = document.getElementById(`quiz-final-score`);
+      var msgEl = document.getElementById(`quiz-mastery-msg`);
+      if (!scoreEl || !msgEl) return;
+
+      var answered = 0;
+      var correct = 0;
+      var weakTopics = [];
+
+      for (var i = 0; i < QUIZ_QUESTIONS.length; i++) {
+        var q = QUIZ_QUESTIONS[i];
+        if (appState.quiz.checked[q.id]) {
+          answered++;
+          if (appState.quiz.selected[q.id] === q.correct) {
+            correct++;
+          } else if (weakTopics.indexOf(q.topic) === -1) {
+            weakTopics.push(q.topic);
+          }
+        }
+      }
+
+      if (answered === 0) {
+        scoreEl.textContent = `已作答 0 / 8 題`;
+        msgEl.textContent = `完成題目後將即時統計得分與需複習之單元。`;
+      } else if (answered < QUIZ_QUESTIONS.length) {
+        scoreEl.textContent = `已作答 ` + answered + ` / 8 題（目前答對 ` + correct + ` 題）`;
+        msgEl.textContent = `請繼續完成剩餘的 ` + (QUIZ_QUESTIONS.length - answered) + ` 題以取得完整學習診斷。`;
+      } else {
+        scoreEl.textContent = `總分 ` + correct + ` / 8 題（` + Math.round((correct / 8) * 100) + ` 分）`;
+        if (weakTopics.length === 0) {
+          msgEl.textContent = `滿分通過！您已完整掌握 SUDO MDM 從架構、分群、App 派送到黑白名單管制的核心實務。`;
+        } else {
+          msgEl.textContent = `建議回顧單元主題：` + weakTopics.join(`、`) + `。`;
+        }
+      }
+    }
+
+    function resetQuiz(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<i data-lucide="alert-circle" aria-hidden="true"></i><span>再次點擊確認清除測驗</span>`;
+        refreshIcons();
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>清除答案重測</span>`;
+      appState.quiz = { selected: {}, checked: {} };
+      renderQuiz();
+      updateHeaderMetrics();
+      persistState();
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // Global Reset & Report Export
+    // =========================================================================
+    function resetAllProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.innerHTML = `<i data-lucide="alert-triangle" aria-hidden="true"></i><span>確認重設全部？</span>`;
+        refreshIcons();
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.innerHTML = `<i data-lucide="rotate-ccw" aria-hidden="true"></i><span>重設全部進度</span>`;
+
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      restoreUIFromState();
+      persistState();
+      refreshIcons();
+    }
+
+    function exportLearningReport() {
+      var doneCount = 0;
+      var labKeys = [`naming`, `app`, `profile`, `policy`];
+      for (var i = 0; i < labKeys.length; i++) {
+        if (appState.completedLabs[labKeys[i]]) doneCount++;
+      }
+      var quizCorrect = 0;
+      var quizAnswered = 0;
+      for (var j = 0; j < QUIZ_QUESTIONS.length; j++) {
+        var q = QUIZ_QUESTIONS[j];
+        if (appState.quiz.checked[q.id]) {
+          quizAnswered++;
+          if (appState.quiz.selected[q.id] === q.correct) quizCorrect++;
+        }
+      }
+
+      var lines = [
+        `SUDO MDM 載具管理系統操作與管理 - 學習紀錄報告`,
+        `==================================================`,
+        `機構設定名稱：` + appState.orgName,
+        `互動實作完成度：` + doneCount + ` / 4`,
+        `  - 單元 02 載具名稱與群組管理：` + (appState.completedLabs.naming ? `已完成` : `未完成`),
+        `  - 單元 03 App 派送與遠端刪除：` + (appState.completedLabs.app ? `已完成` : `未完成`),
+        `  - 單元 04 描述檔與鎖定畫面設定：` + (appState.completedLabs.profile ? `已完成` : `未完成`),
+        `  - 單元 05 機構政策與黑白名單：` + (appState.completedLabs.policy ? `已完成` : `未完成`),
+        `練習測驗紀錄：已作答 ` + quizAnswered + ` / 8 題，答對 ` + quizCorrect + ` 題`,
+        `資料來源：SUDO MDM 載具管理系統操作指南（SUDOMDM-MANUAL-tc-v2-202610）`
+      ];
+
+      var textContent = lines.join(`\n`);
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: textContent,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `sudo-mdm-learning-report.txt`
+        });
+      } else {
+        var blob = new Blob([textContent], { type: `text/plain;charset=utf-8` });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement(`a`);
+        a.href = url;
+        a.download = `sudo-mdm-learning-report.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // =========================================================================
+    // Utilities & Initialization
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function restoreUIFromState() {
+      // Restore Unit 2
+      var orgSel = document.getElementById(`u2-select-org`);
+      if (orgSel) {
+        orgSel.value = appState.orgName;
+        updateOrgPreview();
+      }
+      renderDeviceTable();
+      loadSelectedDevice();
+
+      // Restore Unit 3
+      updateAppDetailInfo();
+      renderU3Tables();
+
+      // Restore Unit 4
+      var pName = document.getElementById(`u4-profile-name`);
+      var pTag = document.getElementById(`u4-profile-tag`);
+      var pSsid = document.getElementById(`u4-ssid`);
+      var pSec = document.getElementById(`u4-security`);
+      var pOrg = document.getElementById(`u4-lock-org`);
+      var pMsg = document.getElementById(`u4-lock-msg`);
+      var pVar = document.getElementById(`u4-show-device-var`);
+
+      if (pName) pName.value = appState.labProfile.profileName;
+      if (pTag) pTag.value = appState.labProfile.profileTag;
+      if (pSsid) pSsid.value = appState.labProfile.ssid;
+      if (pSec) pSec.value = appState.labProfile.security;
+      if (pOrg) pOrg.value = appState.labProfile.lockOrg;
+      if (pMsg) pMsg.value = appState.labProfile.lockMsg;
+      if (pVar) pVar.checked = appState.labProfile.showDeviceVar;
+      handleSecurityChange();
+      updateProfilePreview();
+
+      // Restore Unit 5
+      var schedBadge = document.getElementById(`u5-schedule-badge`);
+      if (schedBadge) schedBadge.textContent = appState.labPolicy.presetLabel;
+      renderPolicySandbox();
+
+      // Restore Unit 6
+      renderQuiz();
+
+      // Header metrics
+      updateHeaderMetrics();
+    }
+
+    document.addEventListener(`DOMContentLoaded`, async function () {
+      await loadPersistedState();
+      restoreUIFromState();
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>
