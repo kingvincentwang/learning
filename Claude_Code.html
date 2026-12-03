@@ -1,0 +1,2501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="handbook">
+  <title>Claude Code 新手必學：15 個核心觀念與操作全攻略</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;800&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Handbook) */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      /* Accents */
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #00703c;
+      --positive-container: #e6f2ec;
+      --warning: #944d00;
+      --warning-container: #fdf4e7;
+      --error-container: #fbeae7;
+
+      /* Data series */
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      /* Fonts */
+      --font-headline: 'Noto Sans TC', 'Public Sans', sans-serif;
+      --font-body: 'Noto Sans TC', 'Public Sans', sans-serif;
+      --font-label: 'Noto Sans TC', 'Public Sans', sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Noto Sans TC', monospace;
+
+      /* Shape (Handbook: square everywhere) */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-rule-warning: 5px solid var(--warning);
+      --inset-rule-error: 5px solid var(--error);
+      --inset-rule-positive: 5px solid var(--positive);
+      --button-ground: 0 2px 0 var(--primary-shadow);
+      --primary-shadow: #091526;
+      --button-ground-secondary: 0 2px 0 var(--secondary-shadow);
+      --secondary-shadow: #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+      --focus: var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.4rem + 2.8vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.875rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 1rem;
+    }
+
+    /* Page layout: Asymmetric 2-column (Main narrative + Side index) */
+    .page-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+    }
+
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+    .index-header__en {
+      font-family: 'Public Sans', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .hero {
+      padding: var(--space-xl) 0 var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+      max-width: 72ch;
+    }
+    .hero__title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .hero__lede {
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-lg) 0;
+      max-width: 62ch;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) 0 var(--space-3xl);
+      align-items: start;
+    }
+    .page-grid * { min-width: 0; }
+
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+      max-width: 72ch;
+    }
+
+    /* Side Index & Mastery Panel */
+    .side-column {
+      position: sticky;
+      top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .progress-panel {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .progress-panel__label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .progress-panel__stat {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 2rem;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+      margin-bottom: var(--space-sm);
+    }
+    .progress-bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-container-high);
+      margin-bottom: var(--space-md);
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .toc-nav {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-md);
+    }
+    .toc-nav__title {
+      font-size: var(--label-size);
+      font-weight: 700;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .toc-phase-group {
+      margin-bottom: var(--space-md);
+    }
+    .toc-phase-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .toc-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-xs) 0;
+      font-size: 0.875rem;
+      line-height: 1.35;
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .toc-link:hover {
+      text-decoration-thickness: 3px;
+    }
+    .toc-link:visited {
+      color: var(--secondary);
+    }
+    .toc-link__status {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      flex-shrink: 0;
+    }
+    .toc-link--done .toc-link__status {
+      color: var(--positive);
+    }
+
+    /* Phase Banners & Section Headers */
+    .phase-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+      padding-top: var(--space-md);
+    }
+    .phase-banner {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-md) 0;
+    }
+    .phase-banner__tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .phase-banner__title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.2;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .phase-banner__desc {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 1rem;
+    }
+
+    /* Concept Block */
+    .concept-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-bottom: var(--space-xl);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .concept-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .concept-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      flex: 1 1 320px;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin-top: 2px;
+    }
+    .concept-title {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .concept-prose {
+      margin: 0;
+      max-width: 65ch;
+    }
+    .concept-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      max-width: 65ch;
+    }
+
+    /* Status Tags & Inset Rules */
+    .status-tag {
+      display: inline-block;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      font-size: var(--label-size);
+      padding: 2px var(--space-sm);
+    }
+    .status-tag--positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .status-tag--warning {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+    .status-tag--error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .inset--warning {
+      border-left: var(--inset-rule-warning);
+    }
+    .inset--error {
+      border-left: var(--inset-rule-error);
+    }
+    .inset--positive {
+      border-left: var(--inset-rule-positive);
+    }
+    .inset__title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .inset__body {
+      margin: 0;
+      font-size: 0.975rem;
+      color: var(--on-surface);
+    }
+
+    /* Buttons (Handbook Treatment #3) */
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1.2;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--button-ground);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .button:hover {
+      background: var(--tertiary);
+    }
+    .button:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+      border: 1px solid var(--outline-variant);
+    }
+    .button--secondary:hover {
+      background: var(--surface-container);
+    }
+    .button--mastered {
+      background: var(--positive-container);
+      color: var(--positive);
+      border: 1px solid var(--positive);
+      box-shadow: none;
+    }
+    .button--mastered:hover {
+      background: var(--positive-container);
+    }
+    .button[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Yellow Focus (Handbook Treatment #4) */
+    .button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+    a:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      text-decoration: none;
+      box-shadow: var(--focus-underline);
+    }
+
+    /* Tables (Handbook: no vertical lines, hairline rows, tabular numbers) */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      text-align: left;
+    }
+    .data-table th {
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 2px solid var(--on-surface);
+      color: var(--on-surface);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    .data-table th.num,
+    .data-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+    .data-table tr.is-recommended td {
+      background: var(--surface-container-low);
+      font-weight: 600;
+    }
+
+    /* Summary Lists */
+    .summary-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--outline-variant);
+    }
+    .summary-list__row {
+      display: grid;
+      grid-template-columns: minmax(140px, 1fr) minmax(0, 2fr);
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .summary-list__key {
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+    .summary-list__val {
+      color: var(--on-surface);
+    }
+
+    /* Interactive Tool Containers */
+    .interactive-box {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .interactive-box__header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+    .interactive-box__title {
+      font-weight: 800;
+      font-size: 1.0625rem;
+      margin: 0;
+    }
+    .interactive-box__hint {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Segmented Controls / Selector Strips */
+    .selector-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .selector-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 2px solid var(--outline);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .selector-btn:hover {
+      background: var(--surface-container);
+    }
+    .selector-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .detail-panel {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      background: var(--background);
+      color: var(--on-surface);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .field-range {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Code & Prompt Output */
+    .code-block {
+      background: var(--background);
+      border: 1px solid var(--outline);
+      padding: var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--surface-container-low);
+      padding: 1px 5px;
+      border: 1px solid var(--outline-variant);
+    }
+
+    /* Key Figure Row */
+    .figure-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .figure-tile {
+      border-left: var(--inset-rule);
+      background: var(--background);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .figure-tile__label {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-tile__value {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1.5rem;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    .figure-tile__sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Context Window Bar Simulator */
+    .cw-meter {
+      display: flex;
+      height: 28px;
+      width: 100%;
+      background: var(--background);
+      border: 2px solid var(--outline);
+      overflow: hidden;
+    }
+    .cw-zone-fill {
+      height: 100%;
+      transition: width var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .cw-zone-fill--blue { background: var(--data-1); }
+    .cw-zone-fill--warn { background: var(--data-2); }
+    .cw-zone-fill--danger { background: var(--error); }
+
+    .cw-markers {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Checklist rows (AI-First 6 capabilities & Privacy check) */
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+    }
+    .check-item input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin: 2px 0 0 0;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .check-item__text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .check-item__title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .check-item__desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Inline SVG Schematic */
+    .schematic-wrap {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      overflow-x: auto;
+    }
+    .schematic-svg {
+      display: block;
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+    }
+    .svg-box { fill: var(--surface-container-low); stroke: var(--outline); stroke-width: 2; }
+    .svg-box--highlight { fill: var(--primary-container); stroke: var(--primary); stroke-width: 2; }
+    .svg-head-primary { fill: var(--primary); }
+    .svg-head-tertiary { fill: var(--tertiary); }
+    .svg-head-ink { fill: var(--on-surface); }
+    .svg-text-inverse { fill: var(--on-primary); font-family: var(--font-body); font-size: 13px; font-weight: 700; }
+    .svg-text-title { fill: var(--on-surface); font-family: var(--font-body); font-size: 13px; font-weight: 700; }
+    .svg-text-muted { fill: var(--on-surface-variant); font-family: var(--font-body); font-size: 12px; }
+    .svg-text-container { fill: var(--on-primary-container); font-family: var(--font-body); font-size: 12px; }
+    .svg-text-accent { fill: var(--tertiary); font-family: var(--font-body); font-size: 12px; font-weight: 700; }
+    .svg-text-primary { fill: var(--primary); font-family: var(--font-body); font-size: 12px; font-weight: 700; }
+    .svg-arrow-line { stroke: var(--on-surface); stroke-width: 2; }
+    .svg-arrow-head { fill: var(--on-surface); }
+
+    /* Chart Container */
+    .chart-wrap {
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      min-height: 280px;
+      position: relative;
+    }
+
+    /* Collapsible Detail */
+    details.handbook-details {
+      border-top: 1px solid var(--outline-variant);
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-sm) 0;
+    }
+    details.handbook-details summary {
+      font-weight: 700;
+      color: var(--tertiary);
+      cursor: pointer;
+      padding: var(--space-xs) 0;
+      list-style-position: inside;
+    }
+    details.handbook-details .details-body {
+      padding-top: var(--space-sm);
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+
+    /* Inline Status Feedback */
+    .inline-feedback {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--positive);
+      min-height: 1.25em;
+    }
+    .inline-feedback--error {
+      color: var(--error);
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: 2px solid var(--on-surface);
+      padding: var(--space-lg) 0 var(--space-2xl);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+    }
+
+    /* Mobile Quick Index (visible only on narrow screens) */
+    .mobile-progress-bar {
+      display: none;
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    @media (max-width: 920px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-xl);
+      }
+      .side-column {
+        position: static;
+        order: -1;
+      }
+      .toc-nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md);
+      }
+      .summary-list__row {
+        grid-template-columns: 1fr;
+        gap: var(--space-xs);
+      }
+      .side-column {
+        display: none;
+      }
+      .mobile-progress-bar {
+        display: block;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header>
+      <div class="index-header">
+        <span class="index-header__en">STEP-BY-STEP HANDBOOK // CLAUDE CODE</span>
+        <span>四階段實戰架構 · 15 個核心觀念</span>
+      </div>
+
+      <div class="hero">
+        <h1 class="hero__title">Claude Code 新手必學：15 個核心觀念與操作全攻略</h1>
+        <p class="hero__lede">
+          從認識 AI 智能體本質、安裝環境與 AI-First 協作心法，到精準控管 Token 成本、Context Window 上下文、CLAUDE.md 規範與 `.env` 資安擴充。按「開始使用 → 代理協作 → 管理上下文 → 安全擴充」四階段循序掌握，直接從對話者升級為系統指揮官。
+        </p>
+
+        <div class="button-row">
+          <button type="button" class="button" onclick="scrollToSection('phase-1')">開始第一階段：認識與安裝</button>
+          <button type="button" class="button button--secondary" onclick="scrollToSection('tool-token-calc')">Token 試算工具</button>
+          <button type="button" class="button button--secondary" onclick="scrollToSection('tool-cw-sim')">上下文視窗模擬</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Progress Bar -->
+    <div class="mobile-progress-bar" aria-label="學習進度摘要">
+      <div class="progress-panel__label">學習掌握進度</div>
+      <div class="progress-panel__stat" id="mobile-mastery-count">0 / 15</div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="mobile-mastery-fill"></div>
+      </div>
+      <div class="button-row">
+        <button type="button" class="button button--secondary" onclick="handleResetProgress(this)">重設進度</button>
+      </div>
+    </div>
+
+    <div class="page-grid">
+      <main class="main-column">
+
+        <!-- ======================================================= -->
+        <!-- PHASE 1: 開始使用                                          -->
+        <!-- ======================================================= -->
+        <section class="phase-section" id="phase-1" aria-labelledby="phase-1-title">
+          <div class="phase-banner">
+            <span class="phase-banner__tag">第一階段 · 觀念 01–03</span>
+            <h2 class="phase-banner__title" id="phase-1-title">開始使用：建立正確認知與啟動工作環境</h2>
+            <p class="phase-banner__desc">先搞懂 Claude Code 在 AI 演進中的位置，以及「引擎、框架、駕駛」的分工，再選擇最適合自己的介面啟動。</p>
+          </div>
+
+          <!-- Concept 01 -->
+          <article class="concept-block" id="concept-01">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">01</span>
+                <h3 class="concept-title">Claude Code 的定位與 AGI 五階段演進</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="1" onclick="toggleMastery(1, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              OpenAI 創辦人 Sam Altman 在 2024 年提出 AI 智能（AGI）演進的五個等級。要理解 Claude Code 為何與過去的聊天視窗截然不同，必須先看清它所處的階段：Claude 與 ChatGPT 早期停留在第 1、2 級，而 <strong>Claude Code、Claude Cowork 與 Codex 則是第 3 級「Agents（智能體）」</strong>——長出了手和腳，能直接讀取檔案與呼叫工具，代表你採取實際行動。
+            </p>
+
+            <!-- Interactive 1: AGI 5 Levels Stepper -->
+            <div class="interactive-box" aria-label="AGI 五個等級互動探索">
+              <div class="interactive-box__header">
+                <h4 class="interactive-box__title">互動探索：點選檢視 AGI 五個等級與能力邊界</h4>
+                <span class="status-tag" id="agi-stage-tag">目前焦點：第 3 級 Agents</span>
+              </div>
+              <div class="selector-strip" role="group" aria-label="AGI 等級選擇">
+                <button type="button" class="selector-btn" data-agi="1" onclick="selectAgiLevel(1)">1. Chatbots 聊天者</button>
+                <button type="button" class="selector-btn" data-agi="2" onclick="selectAgiLevel(2)">2. Reasoners 推理者</button>
+                <button type="button" class="selector-btn is-active" data-agi="3" onclick="selectAgiLevel(3)">3. Agents 智能體</button>
+                <button type="button" class="selector-btn" data-agi="4" onclick="selectAgiLevel(4)">4. Innovators 創新者</button>
+                <button type="button" class="selector-btn" data-agi="5" onclick="selectAgiLevel(5)">5. Organization 組織</button>
+              </div>
+              <div class="detail-panel" id="agi-detail-panel">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </article>
+
+          <!-- Concept 02 -->
+          <article class="concept-block" id="concept-02">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">02</span>
+                <h3 class="concept-title">AI 三層架構：引擎 (LLM) × 框架 (Harness) × 駕駛 (你)</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="2" onclick="toggleMastery(2, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              許多人誤以為「模型越聰明就能自動解決所有問題」，但在 2024–2025 年後業界發現，再強大的汽車引擎（語言大模型 LLM，如 Opus 5 / Fable 5 或 GPT-5.6），若沒有車身與方向盤（框架 Harness，如 Claude Code、Cowork），就無法帶你從 A 點抵達 B 點。而真正決定路線、安全與結果的，永遠是握著方向盤的<strong>駕駛（你）</strong>。
+            </p>
+
+            <!-- Labeled SVG Schematic -->
+            <div class="schematic-wrap">
+              <svg class="schematic-svg" viewBox="0 0 680 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI 三層架構圖：引擎 LLM、框架 Harness 與駕駛 Driver 的關係">
+                <!-- Box 1: Engine -->
+                <rect class="svg-box" x="8" y="24" width="196" height="148"/>
+                <rect class="svg-head-primary" x="8" y="24" width="196" height="30"/>
+                <text class="svg-text-inverse" x="20" y="44">1. 引擎｜LLM 大模型</text>
+                <text class="svg-text-title" x="20" y="80">核心推理與知識庫</text>
+                <text class="svg-text-muted" x="20" y="104">例：Opus 5 / Fable 5</text>
+                <text class="svg-text-muted" x="20" y="122">Sonnet 5、GPT-5.6 / 6.0</text>
+                <text class="svg-text-accent" x="20" y="152">決定：車子的馬力上限</text>
+
+                <!-- Arrow 1 -->
+                <line class="svg-arrow-line" x1="206" y1="98" x2="236" y2="98"/>
+                <polygon class="svg-arrow-head" points="236,92 246,98 236,104"/>
+
+                <!-- Box 2: Harness -->
+                <rect class="svg-box" x="248" y="24" width="196" height="148"/>
+                <rect class="svg-head-tertiary" x="248" y="24" width="196" height="30"/>
+                <text class="svg-text-inverse" x="260" y="44">2. 框架｜Harness</text>
+                <text class="svg-text-title" x="260" y="80">車身、手腳與工具介面</text>
+                <text class="svg-text-muted" x="260" y="104">例：Claude Code / Cowork</text>
+                <text class="svg-text-muted" x="260" y="122">ChatGPT Codex</text>
+                <text class="svg-text-accent" x="260" y="152">決定：能接什麼工具執行</text>
+
+                <!-- Arrow 2 -->
+                <line class="svg-arrow-line" x1="446" y1="98" x2="476" y2="98"/>
+                <polygon class="svg-arrow-head" points="476,92 486,98 476,104"/>
+
+                <!-- Box 3: Driver -->
+                <rect class="svg-box--highlight" x="488" y="24" width="184" height="148"/>
+                <rect class="svg-head-ink" x="488" y="24" width="184" height="30"/>
+                <text class="svg-text-inverse" x="500" y="44">3. 駕駛｜使用者本人</text>
+                <text class="svg-text-title" x="500" y="80">提供脈絡與最終目的地</text>
+                <text class="svg-text-container" x="500" y="104">公司知識、判斷標準</text>
+                <text class="svg-text-container" x="500" y="122">開車習慣與目標設定</text>
+                <text class="svg-text-primary" x="500" y="152">決定：能否到達並變現</text>
+              </svg>
+            </div>
+
+            <div class="inset inset--warning">
+              <h4 class="inset__title">常見陷阱：沉迷「汽車改裝」卻忘了目的地</h4>
+              <p class="inset__body">
+                花大錢與時間狂裝 MCP 工具、Skills 與外掛，把車改得再炫，若不清楚自己「想解決什麼問題、要去哪裡」，最後依然無法提升生活效率或帶來商業產出。改裝是無限的，先確立目的地才是最關鍵的事。
+              </p>
+            </div>
+          </article>
+
+          <!-- Concept 03 -->
+          <article class="concept-block" id="concept-03">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">03</span>
+                <h3 class="concept-title">安裝、登入授權與三大執行介面比較</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="3" onclick="toggleMastery(3, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              使用 Claude Code 的第一步不必感到害怕：從官方文件複製對應作業系統（macOS 終端機、Windows PowerShell 或 CMD）的安裝指令貼上執行，看到 <span class="inline-code">Claude Code successfully installed</span> 後輸入 <span class="inline-code">claude</span> 並信任目標資料夾，接著選擇「官方訂閱方案」完成瀏覽器授權登入即可開始。
+            </p>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>操作介面</th>
+                    <th>核心特色與指令差異</th>
+                    <th>適合族群</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>終端機 (Terminal)</strong></td>
+                    <td>純文字指令操作，反應直接，可使用如 <span class="inline-code">/effort</span> 調整模型思考深度或 <span class="inline-code">/login</span> 重新授權。</td>
+                    <td>習慣命令列的開發者與效率控</td>
+                  </tr>
+                  <tr class="is-recommended">
+                    <td><strong>桌面版 App (Desktop)</strong></td>
+                    <td>安裝後獨立運作於本機，左上角可切換 Chat / Cowork / Code，支援視覺化按「New → Open Folder」與權限選單。</td>
+                    <td>非工程師與多數新手（最推薦入門）</td>
+                  </tr>
+                  <tr>
+                    <td><strong>VS Code 整合終端機</strong></td>
+                    <td>在編輯器內開終端機輸入 <span class="inline-code">claude</span>，可分割視窗同時並行多個 Claude 對話實例協作。</td>
+                    <td>多任務並行與程式開發進階者</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <details class="handbook-details">
+              <summary>查看訂閱方案與用量門檻參考（Pro vs Max）</summary>
+              <div class="details-body">
+                <ul class="concept-list">
+                  <li><strong>Free 免費版</strong>：僅支援一般網頁/App 對話（Chat），無法使用 Claude Code 與 Cowork 代理功能。</li>
+                  <li><strong>Pro 專業版（約 $17 / 月）</strong>：解鎖 Claude Code 與 Claude Cowork，適合日常輕中度檔案整理與分析。</li>
+                  <li><strong>Max 方案（$100 / $200 / 月）</strong>：分別提供約 5 倍與 20 倍的額度空間，並能搶先使用最新旗艦模型（如 Opus 5 / Fable 5）與高速模式。</li>
+                </ul>
+              </div>
+            </details>
+          </article>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PHASE 2: 與代理協作                                        -->
+        <!-- ======================================================= -->
+        <section class="phase-section" id="phase-2" aria-labelledby="phase-2-title">
+          <div class="phase-banner">
+            <span class="phase-banner__tag">第二階段 · 觀念 04–06</span>
+            <h2 class="phase-banner__title" id="phase-2-title">與代理協作：從下指令進化為情境工程</h2>
+            <p class="phase-banner__desc">理解 AI Agent 如何先規劃、經確認後再動手，建立 AI-First 工作心法，並掌握現代 5 步驟提示架構。</p>
+          </div>
+
+          <!-- Concept 04 -->
+          <article class="concept-block" id="concept-04">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">04</span>
+                <h3 class="concept-title">檔案實戰協作與「先審核、後執行」機制</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="4" onclick="toggleMastery(4, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              當你授權 Claude Code 讀取本機資料夾（例如凌亂的桌面），要求它依據「GTD 工作法」進行分類整理時，它不只是死板搬移檔案，而是會先讀取既有規則、統計總容量（如 9 GB 與 71 個散落檔案），並提出<strong>完整分類計畫等待你確認</strong>，絕不擅自刪除重要檔案。
+            </p>
+
+            <ul class="summary-list">
+              <li class="summary-list__row">
+                <span class="summary-list__key">1. 盤點與計畫</span>
+                <span class="summary-list__val">先掃描目錄結構並列出整理提案，待使用者回覆「確認執行」才動手。</span>
+              </li>
+              <li class="summary-list__row">
+                <span class="summary-list__key">2. 執行與留存說明</span>
+                <span class="summary-list__val">將 71 個零散檔案收斂為 9 個清晰資料夾，同時產出 <span class="inline-code">README</span> 紀錄分類規則與每週巡檢（Weekly Review）指令。</span>
+              </li>
+              <li class="summary-list__row">
+                <span class="summary-list__key">3. 自然語言調閱</span>
+                <span class="summary-list__val">歸檔後不必自己點資料夾找檔案，直接問「某份課程簡報在哪？幫我打開位置」即可由駕駛發號施令、代理精準開啟。</span>
+              </li>
+            </ul>
+          </article>
+
+          <!-- Concept 05 -->
+          <article class="concept-block" id="concept-05">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">05</span>
+                <h3 class="concept-title">AI-First 心法：原生工作者的 6 項核心能力</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="5" onclick="toggleMastery(5, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              所謂 <strong>AI-First</strong>，就是「只要能用 AI 做的事，就先交給 AI 做，不自己硬幹」。要成為駕馭 Agent 的原生工作者，可以透過下方 6 項能力階梯檢視自己目前的位置（你的勾選會自動儲存）：
+            </p>
+
+            <!-- Interactive 2: AI-First 6 Capabilities Checklist -->
+            <div class="interactive-box" aria-label="AI-First 六大能力檢核表">
+              <div class="interactive-box__header">
+                <h4 class="interactive-box__title">自我檢核：AI 原生工作者的 6 項關鍵能力</h4>
+                <span class="status-tag" id="aifirst-count-tag">已具備 0 / 6 項</span>
+              </div>
+              <div class="check-list" id="aifirst-checklist">
+                <label class="check-item">
+                  <input type="checkbox" data-cap="0" onchange="toggleCapability(0, this.checked)">
+                  <span class="check-item__text">
+                    <span class="check-item__title">1. 會用 AI｜把每週重複任務交給它</span>
+                    <span class="check-item__desc">勇於嘗試並記錄「AI 完成 vs 人工完成」的時間與品質差異，成為身邊人眼中的實用派。</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-cap="1" onchange="toggleCapability(1, this.checked)">
+                  <span class="check-item__text">
+                    <span class="check-item__title">2. 會判斷品質｜為最終結果負全責</span>
+                    <span class="check-item__desc">AI 可一次寫出合約或百篇文章，但出了糾紛上法院找的是你；品味、審美與合規把關在駕駛手上。</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-cap="2" onchange="toggleCapability(2, this.checked)">
+                  <span class="check-item__text">
+                    <span class="check-item__title">3. 會提供情境｜解放「黑房裡的小天才」</span>
+                    <span class="check-item__desc">不把 AI 當純聊天框；主動提供過往文案、會議紀錄、行事曆與好壞範例，避免它沒依據而胡說八道。</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-cap="3" onchange="toggleCapability(3, this.checked)">
+                  <span class="check-item__text">
+                    <span class="check-item__title">4. 會快速改進｜利用近乎零成本快速試錯</span>
+                    <span class="check-item__desc">剪片從 3 小時縮短為 3–10 分鐘，讓 AI 快速產出 3–10 版迭代（如同學騎腳踏車般從跌倒中微調）。</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-cap="4" onchange="toggleCapability(4, this.checked)">
+                  <span class="check-item__text">
+                    <span class="check-item__title">5. 會建立自動系統｜重複超過 3 次就自動化</span>
+                    <span class="check-item__desc">設定時間或事件觸發（如每週一自動整理上週營收並貼至團隊頻道），人只專注做判斷與決策。</span>
+                  </span>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox" data-cap="5" onchange="toggleCapability(5, this.checked)">
+                  <span class="check-item__text">
+                    <span class="check-item__title">6. 會轉化多種收入｜從改裝車變成載客 Uber</span>
+                    <span class="check-item__desc">以本業為地基（如健身、設計），透過 AI 延伸出課程、電子報、微型工具軟體、接案與顧問服務。</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </article>
+
+          <!-- Concept 06 -->
+          <article class="concept-block" id="concept-06">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">06</span>
+                <h3 class="concept-title">現代提示詞 5 步驟 × Context Engineering（情境工程）</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="6" onclick="toggleMastery(6, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              前 OpenAI 核心研究者、曾任職於相關前沿實驗室的 Andrej Karpathy 指出：重點已不再是雕琢完美詞藻的 <strong>Prompt Engineering（提示詞工程）</strong>，而是提供充足背景與目標的 <strong>Context Engineering（情境工程）</strong>。現代模型夠聰明，不需囉嗦教它第 1、2、3 步，反而應該明確定義「角色、目標、現況、禁區與自我驗證」。
+            </p>
+
+            <!-- Interactive 3: 5-Step Prompt Builder -->
+            <div class="interactive-box" aria-label="五步驟情境提示詞產生器">
+              <div class="interactive-box__header">
+                <h4 class="interactive-box__title">實戰工具：5 步驟情境提示詞產生器</h4>
+                <span class="interactive-box__hint">載入範例或自行填寫，即時組裝結構化指令</span>
+              </div>
+
+              <div class="button-row" role="group" aria-label="載入預設情境">
+                <button type="button" class="selector-btn is-active" data-preset="yt" onclick="loadPromptPreset('yt', this)">範例：YouTube 季度報告</button>
+                <button type="button" class="selector-btn" data-preset="gtd" onclick="loadPromptPreset('gtd', this)">範例：GTD 桌面整理</button>
+                <button type="button" class="selector-btn" data-preset="meeting" onclick="loadPromptPreset('meeting', this)">範例：會議紀要轉行動</button>
+              </div>
+
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="p-role">1. 角色設定 (Role)</label>
+                  <input type="text" class="field-input" id="p-role" oninput="updatePromptOutput()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="p-goal">2. 目標導向 (Goal &amp; 交付格式)</label>
+                  <input type="text" class="field-input" id="p-goal" oninput="updatePromptOutput()">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="p-context">3. 現況資料與卡點 (Context &amp; Constraints)</label>
+                <textarea class="field-textarea" id="p-context" oninput="updatePromptOutput()"></textarea>
+              </div>
+
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="p-guardrail">4. 明確禁區 (不可做／不可改)</label>
+                  <input type="text" class="field-input" id="p-guardrail" oninput="updatePromptOutput()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="p-verify">5. 自我驗證標準 (Verification)</label>
+                  <input type="text" class="field-input" id="p-verify" oninput="updatePromptOutput()">
+                </div>
+              </div>
+
+              <div class="field-group">
+                <div class="field-label">即時組裝結果（貼入 Claude Code 後進入：執行 → 檢查修正 → 驗收循環）</div>
+                <pre class="code-block" id="prompt-preview"></pre>
+              </div>
+
+              <div class="button-row">
+                <button type="button" class="button" onclick="copyPromptOutput()">複製完整提示詞</button>
+                <span class="inline-feedback" id="prompt-copy-feedback" aria-live="polite"></span>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PHASE 3: 管理上下文                                        -->
+        <!-- ======================================================= -->
+        <section class="phase-section" id="phase-3" aria-labelledby="phase-3-title">
+          <div class="phase-banner">
+            <span class="phase-banner__tag">第三階段 · 觀念 07–10</span>
+            <h2 class="phase-banner__title" id="phase-3-title">管理上下文：掌控 Token 成本與防止 AI 失憶變笨</h2>
+            <p class="phase-banner__desc">看懂模型計費邏輯與 Context Window 三大區間，並透過 CLAUDE.md 與專案初始化維持長期記憶清晰。</p>
+          </div>
+
+          <!-- Concept 07 -->
+          <article class="concept-block" id="concept-07">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">07</span>
+                <h3 class="concept-title">Token 計價經濟學與模型分級選擇</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="7" onclick="toggleMastery(7, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              Token（詞元）是 AI 處理語言與計費的基本單位。給它讀提示詞與檔案會消耗 <strong>Input（輸入）</strong>，它回覆文字與執行操作則消耗 <strong>Output（輸出）</strong>——且輸出的單價通常是輸入的 <strong>5 倍</strong>。因此「給得越精準、要求格式越明確」，遠比盲目塞入整堆廢話更能省錢與省額度。
+            </p>
+
+            <!-- Interactive 4: Token Cost Calculator + Chart.js -->
+            <div class="interactive-box" id="tool-token-calc" aria-label="Token 模型成本試算與比較">
+              <div class="interactive-box__header">
+                <h4 class="interactive-box__title">互動試算：四種模型階級費用與實戰消耗比較</h4>
+                <span class="interactive-box__hint">依據 Anthropic 官方百萬 Token 費率基準試算</span>
+              </div>
+
+              <div class="chart-wrap">
+                <canvas id="token-price-chart" aria-label="各模型每百萬 Token 輸入與輸出費用比較圖"></canvas>
+              </div>
+
+              <div class="button-row" role="group" aria-label="Token 試算情境預設">
+                <button type="button" class="selector-btn is-active" data-tokpreset="desktop" onclick="applyTokenPreset('desktop', this)">實戰案例：整理 71 個檔案 (4.39M / 22K)</button>
+                <button type="button" class="selector-btn" data-tokpreset="daily" onclick="applyTokenPreset('daily', this)">日常研究對話 (150K / 8K)</button>
+                <button type="button" class="selector-btn" data-tokpreset="heavy" onclick="applyTokenPreset('heavy', this)">大型專案重構 (1.2M / 60K)</button>
+              </div>
+
+              <div class="form-grid">
+                <div class="field-group">
+                  <label class="field-label" for="tok-input-num">輸入量 Input (千 Tokens)</label>
+                  <input type="range" class="field-range" id="tok-input-slider" aria-label="輸入量 Input 滑桿（千 Tokens）" min="10" max="5000" step="10" value="4390" oninput="syncTokenInputFromSlider(this.value)">
+                  <input type="number" class="field-input" id="tok-input-num" min="1" max="20000" value="4390" oninput="syncTokenInputFromNumber(this.value)">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="tok-output-num">輸出量 Output (千 Tokens)</label>
+                  <input type="range" class="field-range" id="tok-output-slider" aria-label="輸出量 Output 滑桿（千 Tokens）" min="1" max="500" step="1" value="22" oninput="syncTokenOutputFromSlider(this.value)">
+                  <input type="number" class="field-input" id="tok-output-num" min="1" max="5000" value="22" oninput="syncTokenOutputFromNumber(this.value)">
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>模型分級（能力比喻）</th>
+                      <th class="num">Input / 1M</th>
+                      <th class="num">Output / 1M</th>
+                      <th class="num">預估 API 成本 (USD)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="token-cost-tbody">
+                    <!-- Populated by JS -->
+                  </tbody>
+                </table>
+              </div>
+
+              <p class="field-hint">
+                註：若使用 Pro ($17/月) 或 Max ($100/$200/月) 訂閱制，系統會提供遠超零售 API 價格的額度，並採「每 5 小時刷新＋每週總額度」運作（最新旗艦模型另有獨立限額），右下角圓環可即時查看剩餘容量。
+              </p>
+            </div>
+          </article>
+
+          <!-- Concept 08 -->
+          <article class="concept-block" id="concept-08">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">08</span>
+                <h3 class="concept-title">Context Window 三區間與「越用越笨」真相</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="8" onclick="toggleMastery(8, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              AI 之所以「開局很神、聊久變笨」，是因為每個對話窗的上下文視窗（例如 100 萬字上限）會隨著訊息、工具調用、Skills 與 MCP 紀錄不斷填滿。系統的自動壓縮通常拖到 60%–80%（AI 已開始混亂時）才啟動；想讓它持續保持在最佳狀態，必須主動出手管理。
+            </p>
+
+            <!-- Interactive 5: Context Window Simulator -->
+            <div class="interactive-box" id="tool-cw-sim" aria-label="Context Window 上下文視窗飽和度模擬器">
+              <div class="interactive-box__header">
+                <h4 class="interactive-box__title">互動模擬：Context Window 飽和度與三種搶救手段</h4>
+                <span class="status-tag" id="cw-zone-badge">黃金清晰區 (12%)</span>
+              </div>
+
+              <div class="cw-meter" aria-hidden="true">
+                <div class="cw-zone-fill cw-zone-fill--blue" id="cw-meter-fill" style="width: 12%;"></div>
+              </div>
+              <div class="cw-markers">
+                <span>0% 歸零</span>
+                <span>30% 黃金區上限</span>
+                <span>70% 混亂警戒</span>
+                <span>100% 視窗爆滿</span>
+              </div>
+
+              <div class="figure-row">
+                <div class="figure-tile">
+                  <div class="figure-tile__label">目前佔用比例</div>
+                  <div class="figure-tile__value" id="cw-pct-val">12%</div>
+                  <div class="figure-tile__sub" id="cw-tokens-val">約 120,000 / 1,000,000 tokens</div>
+                </div>
+                <div class="figure-tile">
+                  <div class="figure-tile__label">推理表現狀態</div>
+                  <div class="figure-tile__value" id="cw-iq-val">最佳清晰</div>
+                  <div class="figure-tile__sub" id="cw-advice-val">指令理解精準，可繼續深入任務</div>
+                </div>
+              </div>
+
+              <div class="button-row">
+                <button type="button" class="selector-btn" onclick="cwAddLoad(12, '補充多輪對話與文字 (Messages)')">+12% 多輪對話</button>
+                <button type="button" class="selector-btn" onclick="cwAddLoad(18, '讀取大型專案檔案與工具紀錄')">+18% 讀檔與工具調用</button>
+                <button type="button" class="selector-btn" onclick="cwAddLoad(25, '載入多個 MCP 與長篇網頁爬蟲')">+25% 大量外部資料</button>
+              </div>
+
+              <div class="button-row">
+                <button type="button" class="button" onclick="cwCompact()">執行 /compact 手動壓縮</button>
+                <button type="button" class="button button--secondary" onclick="cwNewSession()">開新視窗 (New) 歸零</button>
+                <button type="button" class="button button--secondary" onclick="cwHandoff()">產出交接文件 (Handoff)</button>
+              </div>
+
+              <div class="detail-panel" id="cw-action-log">
+                點擊上方按鈕模擬上下文累積，並比較 <span class="inline-code">/compact</span>（保留精簡摘要並大幅釋放空間）、開新視窗、以及交接文件（將狀態寫成 <span class="inline-code">.md</span> 帶入純淨新視窗）的差異。
+              </div>
+            </div>
+          </article>
+
+          <!-- Concept 09 -->
+          <article class="concept-block" id="concept-09">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">09</span>
+                <h3 class="concept-title">CLAUDE.md 雙層規範架構：公司制度 × 部門手冊</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="9" onclick="toggleMastery(9, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              <span class="inline-code">.md</span>（Markdown）是 AI 閱讀與解析效率最高的純文字結構語言。為了避免每次開新視窗都要重複交代偏好，Claude Code 採用<strong>雙層 <span class="inline-code">CLAUDE.md</span></strong>（在 ChatGPT Codex 中對應為 <span class="inline-code">AGENTS.md</span>）作為工作手冊：
+            </p>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>層級</th>
+                    <th>檔案位置與角色比喻</th>
+                    <th>建議寫入的內容</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Global 全域層級</strong></td>
+                    <td>存放在 Claude 主程式設定目錄（全公司員工共同守則）</td>
+                    <td>跨專案通用偏好：預設繁體中文、夥伴定位、<strong>事實查證原則（查不到就直說、禁止瞎掰）</strong>、高風險操作前採可復原方案、直說重點。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Project 專案層級</strong></td>
+                    <td>存放在個別專案資料夾內（各部門專屬 SOP 手冊）</td>
+                    <td>專案定位與任務、目標受眾、參考對象風格、資料夾分類結構與命名規範。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="concept-prose">
+              補充趨勢：過去部分舊教學會使用 <span class="inline-code">commands</span> 自訂指令，依照 Anthropic 最新架構演進，現已全面由更具彈性的 <strong>Skills</strong> 取代。
+            </p>
+          </article>
+
+          <!-- Concept 10 -->
+          <article class="concept-block" id="concept-10">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">10</span>
+                <h3 class="concept-title">專案初始化：用辦公室佈置防止資料夾混亂</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="10" onclick="toggleMastery(10, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              寫好專案層級的 <span class="inline-code">CLAUDE.md</span> 後，務必下令執行「請幫我進行專案初始化」。如果說 <span class="inline-code">CLAUDE.md</span> 是員工手冊，<strong>專案初始化就是在佈置一間實體辦公室</strong>——依據手冊自動劃分好「技能工具包、社群貼文、長內容、研究資料、最終產出」等專屬區域。
+            </p>
+
+            <div class="inset inset--error">
+              <h4 class="inset__title">為什麼新手最容易在此踩雷？</h4>
+              <p class="inset__body">
+                沒有做好初始化與歸檔規範，就像員工把草稿、素材和合約隨便亂丟在辦公室地板上。短期看似沒差，但幾週後檔案暴增，AI 開始分不清哪份是最新規則、哪份是過時草稿，造成嚴重的「上下文污染」，越用越難搶救。
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- PHASE 4: 安全與擴充                                        -->
+        <!-- ======================================================= -->
+        <section class="phase-section" id="phase-4" aria-labelledby="phase-4-title">
+          <div class="phase-banner">
+            <span class="phase-banner__tag">第四階段 · 觀念 11–15</span>
+            <h2 class="phase-banner__title" id="phase-4-title">安全與擴充：權限控管、金鑰隔離與 Skills 生態</h2>
+            <p class="phase-banner__desc">最後五個觀念決定你能否安全地將 AI 接上真實生產工具、保護商業機密，並將重複工作固化為可複製的自動化資產。</p>
+          </div>
+
+          <!-- Concept 11 -->
+          <article class="concept-block" id="concept-11">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">11</span>
+                <h3 class="concept-title">5 種權限模式與智慧／速度調校策略</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="11" onclick="toggleMastery(11, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              在桌面版介面左下角可切換 5 種權限模式，右側則可選擇模型、快慢模式與思考深度。點選下方按鈕檢視每種權限的真實風險與建議用法：
+            </p>
+
+            <!-- Interactive 6: 5 Permission Modes Matrix -->
+            <div class="interactive-box" aria-label="五種權限模式風險評估器">
+              <div class="interactive-box__header">
+                <h4 class="interactive-box__title">權限模式風險評估器（點選切換檢視）</h4>
+                <span class="status-tag status-tag--positive" id="perm-badge">日常推薦預設</span>
+              </div>
+              <div class="selector-strip" role="group" aria-label="權限模式選擇">
+                <button type="button" class="selector-btn" data-perm="manual" onclick="selectPermMode('manual')">1. Manual 手動</button>
+                <button type="button" class="selector-btn" data-perm="accept" onclick="selectPermMode('accept')">2. Accept Edits 改檔</button>
+                <button type="button" class="selector-btn" data-perm="plan" onclick="selectPermMode('plan')">3. Plan 規劃模式</button>
+                <button type="button" class="selector-btn is-active" data-perm="auto" onclick="selectPermMode('auto')">4. Auto 自動模式</button>
+                <button type="button" class="selector-btn" data-perm="bypass" onclick="selectPermMode('bypass')">5. Bypass 跳過全部</button>
+              </div>
+              <div class="detail-panel" id="perm-detail-panel">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <p class="concept-prose">
+              <strong>模型與思考深度建議</strong>：右側開啟「Fast 快速模式」雖可提速 1.5–2 倍，但 Token 消耗速度也會同步放大 1.5–2 倍，非 Max 方案不建議常駐開啟。與其頻繁把思考深度降為 Low，建議維持預設 <strong>High</strong>，有需要提速時直接切換更輕量的模型（如從 Opus 5 切至 Sonnet 5）更有效率。
+            </p>
+          </article>
+
+          <!-- Concept 12 -->
+          <article class="concept-block" id="concept-12">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">12</span>
+                <h3 class="concept-title">隱私保護與資料訓練防線</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="12" onclick="toggleMastery(12, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              企業與團隊最常問：「把資料放進 Claude Code 會不會被拿去訓練模型？」依據 Anthropic 官方政策，個人版與商業版有截然不同的預設條款：
+            </p>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>方案類型</th>
+                    <th>模型訓練預設規則</th>
+                    <th>設定與操作建議</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>個人版</strong><br>(Free / Pro / Max)</td>
+                    <td>預設可能允許使用對話內容來改進與訓練模型。</td>
+                    <td>務必進入左下角 <span class="inline-code">Settings → Privacy → Preferences</span>，視需求關閉「Location metadata」與「協助提升 AI 模型」開關。</td>
+                  </tr>
+                  <tr class="is-recommended">
+                    <td><strong>商業／團隊版</strong><br>(Claude for Work / API)</td>
+                    <td>預設<strong>不會</strong>使用商業產品的輸入與輸出內容訓練模型。</td>
+                    <td>適合企業、公司與組織統一管理；仍應先確認公司資安規範（例如部分大型會計師事務所嚴禁上傳任何機密至外部雲端模型）。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Concept 13 -->
+          <article class="concept-block" id="concept-13">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">13</span>
+                <h3 class="concept-title">API Keys 與 <span class="inline-code">.env</span> 環境變數金庫</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="13" onclick="toggleMastery(13, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              想讓 Claude Code 串接 ElevenLabs（AI 配音）等外部服務，需要申請 API Key。可以把服務商想成<strong>銀行</strong>、API 是 <strong>ATM</strong>，而 API Key 就是<strong>銀行卡號＋密碼</strong>——誰拿到這串密鑰，就能透過你的帳戶刷額度與扣款。
+            </p>
+
+            <!-- Interactive 7: API Security Practice Check -->
+            <div class="interactive-box" aria-label="API Key 資安防呆互動模擬">
+              <div class="interactive-box__header">
+                <h4 class="interactive-box__title">安全實戰演練：拿到新 API Key 後你該怎麼交給 Claude Code？</h4>
+                <span class="status-tag" id="api-quiz-tag">待選擇</span>
+              </div>
+              <p class="interactive-box__hint">情境：剛在 ElevenLabs 開發者後台建立了一組有權限限制的 API Key，接下來該怎麼做？</p>
+              <div class="selector-strip">
+                <button type="button" class="selector-btn" onclick="checkApiChoice('bad', this)">作法 A：直接複製整串 Key 貼進對話框請它記住</button>
+                <button type="button" class="selector-btn" onclick="checkApiChoice('good', this)">作法 B：請 AI 建立本機 .env 檔，由我親手貼入儲存後再讓它測試</button>
+              </div>
+              <div class="detail-panel" id="api-quiz-feedback">
+                請點選上方作法，檢視背後的雲端傳輸風險與正確流程。
+              </div>
+            </div>
+
+            <ul class="concept-list">
+              <li><strong>最小權限原則</strong>：申請 Key 時只勾選需要的權限（如僅開 Text-to-Speech 與音樂生成），設定到期日，並開啟「若外洩則自動停用」。</li>
+              <li><strong>環境變數隔離</strong>：<span class="inline-code">.env</span>（Environment）就是專門存放各家銀行卡密碼的本機保險箱，確保密鑰不經過雲端對話紀錄。</li>
+            </ul>
+          </article>
+
+          <!-- Concept 14 -->
+          <article class="concept-block" id="concept-14">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">14</span>
+                <h3 class="concept-title">連接外部工具：API vs MCP (Connectors) vs CLI</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="14" onclick="toggleMastery(14, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              過去你是親自操作 Gmail、行事曆、雲端硬碟與 Notion 的「工具操作員」；現在你升級成「老闆」，指揮 Claude Code 去操作這些軟體。新手必裝的實用 Connectors 包含：<strong>Gmail、Google Drive、Google Calendar、Claude in Chrome、Tavily</strong>（專為 AI Agent 設計的網路搜尋與爬蟲引擎）。而連接這些工具的底層方式主要有三種：
+            </p>
+
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>連接方式</th>
+                    <th>銀行比喻</th>
+                    <th>優點與實務限制</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>API</strong></td>
+                    <td>銀行的「出餐窗口／ATM」</td>
+                    <td>憑 <span class="inline-code">.env</span> 密鑰直接調用服務功能，最底層標準。</td>
+                  </tr>
+                  <tr>
+                    <td><strong>MCP (Connectors)</strong></td>
+                    <td>銀行裡「你認識的專員」</td>
+                    <td>新手圖形化授權最簡單，但轉給專員處理有中間溝通成本；換新 Agent 或換電腦時需全部重新授權一次。</td>
+                  </tr>
+                  <tr class="is-recommended">
+                    <td><strong>CLI 命令列工具</strong></td>
+                    <td>直接操控「銀行總控制台」</td>
+                    <td>如 Google Workspace CLI 直接連動 Gmail/Drive/Calendar/Docs：<strong>速度最快、Token 消耗最少、操控權限最完整</strong>。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- Concept 15 -->
+          <article class="concept-block" id="concept-15">
+            <div class="concept-head">
+              <div class="concept-title-wrap">
+                <span class="step-badge">15</span>
+                <h3 class="concept-title">Skills 工作食譜：3 次重複法則與安全擴充</h3>
+              </div>
+              <button type="button" class="button button--secondary" data-concept="15" onclick="toggleMastery(15, this)">標記為已掌握</button>
+            </div>
+
+            <p class="concept-prose">
+              <strong>Skills</strong> 就是寫給 AI 的「工作食譜（SOP）」，本質上同樣是 <span class="inline-code">.md</span> 檔案——把「選肉、控溫、翻面、靜置」等專業經驗固化成標準流程。從此 AI 執行重複任務，人類退居審核與優化流程的管理者。
+            </p>
+
+            <ul class="summary-list">
+              <li class="summary-list__row">
+                <span class="summary-list__key">建立路徑 1：事前設計</span>
+                <span class="summary-list__val">已知明確 SOP 時，呼叫內建 <span class="inline-code">skill-creator</span>，透過問答確認觸發條件、步驟與輸出格式。</span>
+              </li>
+              <li class="summary-list__row">
+                <span class="summary-list__key">建立路徑 2：事後萃取</span>
+                <span class="summary-list__val">先讓 AI 邊做邊摸索，成功後用 <span class="inline-code">Queue for later (Cmd/Ctrl + Enter)</span> 排隊指令要求「把剛剛流程整理成 Skill」。</span>
+              </li>
+              <li class="summary-list__row">
+                <span class="summary-list__key">建立路徑 3：升級健檢</span>
+                <span class="summary-list__val">每當換用更聰明的新模型（如升級 Opus 5），請新模型重新審查舊 Skill，常能揪出觸發比重失衡與潛在盲點。</span>
+              </li>
+              <li class="summary-list__row">
+                <span class="summary-list__key">3 次重複法則</span>
+                <span class="summary-list__val">第 1 次自己摸索，第 2 次察覺重複，第 3 次固化成 Skill，第 4 次起全交給 Claude Code 執行。</span>
+              </li>
+            </ul>
+
+            <div class="inset inset--warning">
+              <h4 class="inset__title">GitHub 外部 Skills 擴充與資安紅線</h4>
+              <p class="inset__body">
+                GitHub 上有許多強大的開源 Skills 套件（例如紀律型工作流 <strong>superpowers</strong>，會強迫 AI 開工前先做 Brainstorming 規劃、執行中自動測試與收尾），可直接貼上連結請 Claude Code 以 Plugin 形式安裝。但務必注意：<strong>只安裝高 Star 數且來源可信的專案</strong>，切勿隨意安裝未知的 Skills，防範惡意腳本或中毒風險。
+              </p>
+            </div>
+          </article>
+
+        </section>
+
+        <footer class="page-footer">
+          <p>
+            本互動教學網頁內容整理自 YouTube「傑少 JAY」頻道教學影片《Claude Code 完整教學：新手必學的 15 個核心觀念》，並依原四階段課程脈絡重構為實戰手冊與互動檢核工具。所有練習進度與檢核勾選皆透過安全狀態介面自動保存。
+          </p>
+        </footer>
+      </main>
+
+      <!-- Desktop Sticky Side Index -->
+      <aside class="side-column" aria-label="課程進度與觀念導覽">
+        <div class="progress-panel">
+          <div class="progress-panel__label">15 個核心觀念掌握度</div>
+          <div class="progress-panel__stat" id="desktop-mastery-count">0 / 15</div>
+          <div class="progress-bar-track">
+            <div class="progress-bar-fill" id="desktop-mastery-fill"></div>
+          </div>
+          <div class="button-row">
+            <button type="button" class="button button--secondary" onclick="handleResetProgress(this)">重設學習進度</button>
+          </div>
+        </div>
+
+        <nav class="toc-nav" aria-label="15 個觀念快速索引">
+          <h2 class="toc-nav__title">章節導覽</h2>
+          <div class="toc-phase-group">
+            <span class="toc-phase-label">Phase 1｜開始使用</span>
+            <ul class="toc-list">
+              <li><a class="toc-link" href="#concept-01" data-toc="1"><span>01 AGI 五階段與定位</span><span class="toc-link__status" id="toc-st-1">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-02" data-toc="2"><span>02 引擎×框架×駕駛</span><span class="toc-link__status" id="toc-st-2">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-03" data-toc="3"><span>03 安裝與三大介面</span><span class="toc-link__status" id="toc-st-3">待學</span></a></li>
+            </ul>
+          </div>
+          <div class="toc-phase-group">
+            <span class="toc-phase-label">Phase 2｜與代理協作</span>
+            <ul class="toc-list">
+              <li><a class="toc-link" href="#concept-04" data-toc="4"><span>04 檔案實戰與確認機制</span><span class="toc-link__status" id="toc-st-4">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-05" data-toc="5"><span>05 AI-First 六大能力</span><span class="toc-link__status" id="toc-st-5">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-06" data-toc="6"><span>06 五步提示×情境工程</span><span class="toc-link__status" id="toc-st-6">待學</span></a></li>
+            </ul>
+          </div>
+          <div class="toc-phase-group">
+            <span class="toc-phase-label">Phase 3｜管理上下文</span>
+            <ul class="toc-list">
+              <li><a class="toc-link" href="#concept-07" data-toc="7"><span>07 Token 經濟學與分級</span><span class="toc-link__status" id="toc-st-7">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-08" data-toc="8"><span>08 Context Window 管理</span><span class="toc-link__status" id="toc-st-8">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-09" data-toc="9"><span>09 CLAUDE.md 雙層架構</span><span class="toc-link__status" id="toc-st-9">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-10" data-toc="10"><span>10 專案初始化比喻</span><span class="toc-link__status" id="toc-st-10">待學</span></a></li>
+            </ul>
+          </div>
+          <div class="toc-phase-group">
+            <span class="toc-phase-label">Phase 4｜安全與擴充</span>
+            <ul class="toc-list">
+              <li><a class="toc-link" href="#concept-11" data-toc="11"><span>11 五種權限與調校</span><span class="toc-link__status" id="toc-st-11">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-12" data-toc="12"><span>12 隱私設定與訓練防線</span><span class="toc-link__status" id="toc-st-12">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-13" data-toc="13"><span>13 API Key 與 .env 金庫</span><span class="toc-link__status" id="toc-st-13">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-14" data-toc="14"><span>14 API / MCP / CLI 比較</span><span class="toc-link__status" id="toc-st-14">待學</span></a></li>
+              <li><a class="toc-link" href="#concept-15" data-toc="15"><span>15 Skills 與三次法則</span><span class="toc-link__status" id="toc-st-15">待學</span></a></li>
+            </ul>
+          </div>
+        </nav>
+      </aside>
+    </div>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ==========================================================
+       State & Persistence
+       ========================================================== */
+    const appState = {
+      mastered: [],
+      capabilities: [false, false, false, false, false, false],
+      agiLevel: 3,
+      permMode: 'auto',
+      cwPercent: 12,
+      tokenInputK: 4390,
+      tokenOutputK: 22,
+      promptPreset: 'yt',
+      apiChoice: null
+    };
+
+    let tokenChartInstance = null;
+
+    /* ==========================================================
+       Static Content Data (backtick literals for defensive JS)
+       ========================================================== */
+    const AGI_LEVELS = {
+      1: {
+        tag: `第 1 級：Chatbots（聊天機器人）`,
+        title: `1. Chatbots 聊天機器人 — 初期對話階段`,
+        body: `僅能進行單次對談（如早期 ChatGPT）。最大痛點是「忘東忘西」、不知道你是誰，也缺乏對背景與目的的理解，因此給出的建議往往流於表面。`,
+        examples: `早期 ChatGPT、一般純聊天視窗`,
+        boundary: `人類負責全部操作、記憶與執行`
+      },
+      2: {
+        tag: `第 2 級：Reasoners（推理者）`,
+        title: `2. Reasoners 推理者 — 加入記憶與專案`,
+        body: `為了解決失憶問題，各平台陸續加入 Memory（記憶功能）與 Projects（專案語料管理）。AI 開始記得你提過的想法與禁忌，能進行較深度的推理與建議。`,
+        examples: `具記憶與專案功能的 Claude Chat / ChatGPT`,
+        boundary: `AI 可思考建議，但仍無法直接操作電腦檔案`
+      },
+      3: {
+        tag: `目前焦點：第 3 級 Agents（智能體）`,
+        title: `3. Agents 智能體 — 長出手與腳的執行時代`,
+        body: `2025–2026 年的重要轉折（包含 OpenClaw 等趨勢）。AI 不只會聊天，還能直接呼叫網路與本機電腦中的工具、整理資料夾、寫程式與跑報表，真正代表使用者採取行動。`,
+        examples: `Claude Code、Claude Cowork、ChatGPT Codex`,
+        boundary: `AI 主導執行，人類設定目的地、審核計畫並負最終責任`
+      },
+      4: {
+        tag: `第 4 級：Innovators（創新者）`,
+        title: `4. Innovators 創新者 — 自主判斷與發明`,
+        body: `全球目前僅極少數頂尖企業（不超過 10 家上市公司）在特定領域實現。例如知名醫療研發機構讓 AI 每日自動進行假設驗證與創新，加速突破人類過去需花數十年研發的新藥解方。`,
+        examples: `少數頂尖 AI 驅動醫療與科研企業`,
+        boundary: `AI 在限定領域自主探索並創造新解`
+      },
+      5: {
+        tag: `第 5 級：Organization（組織）`,
+        title: `5. Organization 組織 — 目前全球尚無公司達成`,
+        body: `AI 自主創立並營運一家完整公司：自行開發產品、處理客服、解決商業問題並自主獲利。現階段仍屬未來願景，因此所有決策的最終判斷與責任，依然握在人類駕駛手中。`,
+        examples: `尚未實現之未來願景`,
+        boundary: `目前完全依賴人類決策與擔責`
+      }
+    };
+
+    const PROMPT_PRESETS = {
+      yt: {
+        role: `頂級內容策略師與數據分析師`,
+        goal: `針對我的 YouTube 頻道製作 2026 Q2 成效評估報告，整理成清晰有條理的 Excel 試算表與 Q3 行動建議`,
+        context: `我的頻道連結為 [貼上頻道網址]，需涵蓋 Q2（4–6 月）所有長片與 Shorts 數據，並搭配產業基準研究佐證。`,
+        guardrail: `不可編造未查到的流量數字；不修改任何原始備份檔案`,
+        verify: `交付前先自行檢查所有數據加總、分類欄位與產業對比是否一致，確認無誤再開啟報告`
+      },
+      gtd: {
+        role: `擅長 GTD 時間與檔案管理系統的數位整理顧問`,
+        goal: `將混亂的桌面資料夾整理為不超過 10 個主分類資料夾，並產出一份說明結構與每週巡檢規則的 README.md`,
+        context: `目前桌面有數十個散落課程簡報、影片素材與暫存檔，總容量數 GB。`,
+        guardrail: `不可擅自刪除任何檔案；搬移前必須先列出完整對應清單讓我確認`,
+        verify: `整理完成後檢查桌面散落檔案數是否歸零，並確認所有分類都有清楚的 README 說明`
+      },
+      meeting: {
+        role: `一人公司營運幕僚與專案經理`,
+        goal: `閱讀今日會議逐字稿，萃取出所有決策結論、待辦事項（含負責人與期限）並整理為 Markdown 追蹤清單`,
+        context: `會議紀錄已放在 /meetings/ 資料夾，同時請參考 /CLAUDE.md 中的公司專案命名規則。`,
+        guardrail: `不可自行腦補會議中未討論的期限或預算；不確定歸屬的項目請標註待確認`,
+        verify: `對照逐字稿逐一核對每個待辦事項都有明確出處與對應專案名稱`
+      }
+    };
+
+    const TOKEN_MODELS = [
+      { name: `Claude Opus 5 / Fable 5（博士生旗艦）`, inputPerM: 10, outputPerM: 50, note: `複雜架構設計、高難度推理與跨系統規劃` },
+      { name: `Claude Opus 4.8（高階均衡）`, inputPerM: 5, outputPerM: 25, note: `深度分析與大型文件編修，價格為旗艦一半` },
+      { name: `Claude Sonnet 5（日常主力）`, inputPerM: 2, outputPerM: 10, note: `多數程式碼編寫、內容產出與高性價比任務` },
+      { name: `Claude Haiku 4.5（快速輕量）`, inputPerM: 1, outputPerM: 5, note: `簡單查詢、格式轉換與高速大量分類任務` }
+    ];
+
+    const PERM_MODES = {
+      manual: {
+        badge: `安全性最高`,
+        badgeClass: `status-tag`,
+        title: `1. Manual（手動模式）`,
+        behavior: `無論讀檔、改字或執行指令，每一步都會跳出視窗詢問你的同意。`,
+        risk: `極低風險。完全不會在未經授權下動到任何檔案。`,
+        useCase: `剛接觸 Claude Code 的新手、極度擔心誤刪重要檔案的操作階段。`
+      },
+      accept: {
+        badge: `半自動寫入`,
+        badgeClass: `status-tag`,
+        title: `2. Accept Edits（自動改檔模式）`,
+        behavior: `編寫或修改檔案內容時會自動完成（不再逐行詢問）；但遇到「新建、刪除或搬移檔案」時仍會先詢問你。`,
+        risk: `低至中度風險。寫入內容可能直接覆蓋原檔文字。`,
+        useCase: `撰寫文件、生成 PDF 報告或局部修改程式碼時減少確認次數。`
+      },
+      plan: {
+        badge: `只研究不動手`,
+        badgeClass: `status-tag status-tag--positive`,
+        title: `3. Plan（規劃模式）`,
+        behavior: `只會掃描檢查問題、思考架構並產出分階段執行計畫（Blueprint），在與你討論確認前絕對不會改動任何檔案。`,
+        risk: `零修改風險。如同先畫藍圖再施工。`,
+        useCase: `強烈建議在任何複雜任務、資料夾重整或程式重構「開始前」優先開啟。`
+      },
+      auto: {
+        badge: `日常推薦預設`,
+        badgeClass: `status-tag status-tag--positive`,
+        title: `4. Auto（自動模式）`,
+        behavior: `一路自動改檔與測試，解決 90% 以上的日常工作流；但系統一旦偵測到「刪除檔案」或「大規模高風險變動」時會主動攔截詢問。`,
+        risk: `平衡可控。兼顧流暢度與關鍵防護。`,
+        useCase: `熟悉基本流程後，日常使用 Claude Code 的最佳預設模式。`
+      },
+      bypass: {
+        badge: `高風險警告`,
+        badgeClass: `status-tag status-tag--error`,
+        title: `5. Bypass Permissions（跳過所有權限）`,
+        behavior: `字面意義即是跳過全部確認關卡，包含刪除資料、執行終端機指令都不再詢問。`,
+        risk: `極高風險！實務上曾發生客戶開啟此模式連接內容資料庫，AI 誤判舊資料無用而直接全數刪除的慘案。`,
+        useCase: `絕對不建議一般使用者或在本機主力工作電腦上開啟。`
+      }
+    };
+
+    /* ==========================================================
+       Persistence Helpers (notebookAppApi)
+       ========================================================== */
+    async function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            mastered: appState.mastered,
+            capabilities: appState.capabilities,
+            agiLevel: appState.agiLevel,
+            permMode: appState.permMode,
+            cwPercent: appState.cwPercent,
+            tokenInputK: appState.tokenInputK,
+            tokenOutputK: appState.tokenOutputK,
+            promptPreset: appState.promptPreset,
+            apiChoice: appState.apiChoice
+          });
+        } catch (err) {
+          /* Ignore transient host errors gracefully */
+        }
+      }
+    }
+
+    async function loadState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (Array.isArray(saved.mastered)) appState.mastered = saved.mastered;
+            if (Array.isArray(saved.capabilities) && saved.capabilities.length === 6) {
+              appState.capabilities = saved.capabilities;
+            }
+            if (saved.agiLevel) appState.agiLevel = saved.agiLevel;
+            if (saved.permMode) appState.permMode = saved.permMode;
+            if (typeof saved.cwPercent === 'number') appState.cwPercent = saved.cwPercent;
+            if (typeof saved.tokenInputK === 'number') appState.tokenInputK = saved.tokenInputK;
+            if (typeof saved.tokenOutputK === 'number') appState.tokenOutputK = saved.tokenOutputK;
+            if (saved.promptPreset) appState.promptPreset = saved.promptPreset;
+            if (saved.apiChoice) appState.apiChoice = saved.apiChoice;
+          }
+        } catch (err) {
+          /* Start with defaults */
+        }
+      }
+    }
+
+    /* ==========================================================
+       Navigation & Progress Tracking
+       ========================================================== */
+    function scrollToSection(id) {
+      const target = document.getElementById(id);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function renderMasteryUI() {
+      const total = 15;
+      const count = appState.mastered.length;
+      const pct = Math.round((count / total) * 100);
+
+      const dCount = document.getElementById('desktop-mastery-count');
+      const dFill = document.getElementById('desktop-mastery-fill');
+      const mCount = document.getElementById('mobile-mastery-count');
+      const mFill = document.getElementById('mobile-mastery-fill');
+
+      if (dCount) dCount.textContent = `${count} / ${total}`;
+      if (dFill) dFill.style.width = `${pct}%`;
+      if (mCount) mCount.textContent = `${count} / ${total}`;
+      if (mFill) mFill.style.width = `${pct}%`;
+
+      for (let i = 1; i <= total; i++) {
+        const isDone = appState.mastered.includes(i);
+        const btn = document.querySelector(`button[data-concept="${i}"]`);
+        if (btn) {
+          if (isDone) {
+            btn.className = 'button button--mastered';
+            btn.textContent = '已掌握此觀念';
+            btn.setAttribute('aria-pressed', 'true');
+          } else {
+            btn.className = 'button button--secondary';
+            btn.textContent = '標記為已掌握';
+            btn.setAttribute('aria-pressed', 'false');
+          }
+        }
+
+        const tocStatus = document.getElementById(`toc-st-${i}`);
+        const tocLink = document.querySelector(`a[data-toc="${i}"]`);
+        if (tocStatus) tocStatus.textContent = isDone ? '完成' : '待學';
+        if (tocLink) {
+          if (isDone) tocLink.classList.add('toc-link--done');
+          else tocLink.classList.remove('toc-link--done');
+        }
+      }
+    }
+
+    function toggleMastery(num, btnEl) {
+      const idx = appState.mastered.indexOf(num);
+      if (idx === -1) {
+        appState.mastered.push(num);
+      } else {
+        appState.mastered.splice(idx, 1);
+      }
+      renderMasteryUI();
+      saveState();
+    }
+
+    function handleResetProgress(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = '再點一次確認重設';
+        setTimeout(() => {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = '重設學習進度';
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = '重設學習進度';
+      appState.mastered = [];
+      appState.capabilities = [false, false, false, false, false, false];
+      renderMasteryUI();
+      renderCapabilitiesUI();
+      saveState();
+    }
+
+    /* ==========================================================
+       Interactive 1: AGI 5 Levels
+       ========================================================== */
+    function selectAgiLevel(lvl) {
+      appState.agiLevel = lvl;
+      const data = AGI_LEVELS[lvl];
+      if (!data) return;
+
+      document.querySelectorAll('button[data-agi]').forEach(btn => {
+        btn.classList.toggle('is-active', Number(btn.dataset.agi) === lvl);
+      });
+
+      const tag = document.getElementById('agi-stage-tag');
+      if (tag) tag.textContent = data.tag;
+
+      const panel = document.getElementById('agi-detail-panel');
+      if (panel) {
+        panel.innerHTML = `
+          <div style="font-weight: 800; font-size: 1.05rem;">${data.title}</div>
+          <p style="margin: 0;">${data.body}</p>
+          <ul class="summary-list" style="margin-top: var(--space-xs);">
+            <li class="summary-list__row">
+              <span class="summary-list__key">代表產品與案例</span>
+              <span class="summary-list__val">${data.examples}</span>
+            </li>
+            <li class="summary-list__row">
+              <span class="summary-list__key">人機權責邊界</span>
+              <span class="summary-list__val">${data.boundary}</span>
+            </li>
+          </ul>
+        `;
+      }
+      saveState();
+    }
+
+    /* ==========================================================
+       Interactive 2: AI-First Capabilities Checklist
+       ========================================================== */
+    function renderCapabilitiesUI() {
+      let count = 0;
+      for (let i = 0; i < 6; i++) {
+        const checked = Boolean(appState.capabilities[i]);
+        if (checked) count++;
+        const box = document.querySelector(`input[data-cap="${i}"]`);
+        if (box) box.checked = checked;
+      }
+      const tag = document.getElementById('aifirst-count-tag');
+      if (tag) {
+        tag.textContent = `已具備 ${count} / 6 項`;
+        tag.className = count === 6 ? 'status-tag status-tag--positive' : 'status-tag';
+      }
+    }
+
+    function toggleCapability(index, isChecked) {
+      appState.capabilities[index] = Boolean(isChecked);
+      renderCapabilitiesUI();
+      saveState();
+    }
+
+    /* ==========================================================
+       Interactive 3: 5-Step Prompt Builder
+       ========================================================== */
+    function loadPromptPreset(key, btnEl) {
+      const preset = PROMPT_PRESETS[key];
+      if (!preset) return;
+      appState.promptPreset = key;
+
+      document.querySelectorAll('button[data-preset]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.preset === key);
+      });
+
+      const r = document.getElementById('p-role');
+      const g = document.getElementById('p-goal');
+      const c = document.getElementById('p-context');
+      const gu = document.getElementById('p-guardrail');
+      const v = document.getElementById('p-verify');
+
+      if (r) r.value = preset.role;
+      if (g) g.value = preset.goal;
+      if (c) c.value = preset.context;
+      if (gu) gu.value = preset.guardrail;
+      if (v) v.value = preset.verify;
+
+      updatePromptOutput();
+      saveState();
+    }
+
+    function updatePromptOutput() {
+      const r = document.getElementById('p-role')?.value.trim() || '';
+      const g = document.getElementById('p-goal')?.value.trim() || '';
+      const c = document.getElementById('p-context')?.value.trim() || '';
+      const gu = document.getElementById('p-guardrail')?.value.trim() || '';
+      const v = document.getElementById('p-verify')?.value.trim() || '';
+
+      const preview = document.getElementById('prompt-preview');
+      if (!preview) return;
+
+      preview.textContent =
+`# 角色設定
+請以「${r}」的專業視角來執行本次任務。
+
+# 最終目標
+${g}
+
+# 現況資料與背景限制
+${c}
+
+# 明確禁區（不可做／不可改）
+${gu}
+
+# 交付前自我驗證
+${v}`;
+    }
+
+    function copyPromptOutput() {
+      const preview = document.getElementById('prompt-preview');
+      const fb = document.getElementById('prompt-copy-feedback');
+      if (!preview || !fb) return;
+      const text = preview.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          fb.className = 'inline-feedback';
+          fb.textContent = '已複製完整 5 步驟提示詞至剪貼簿。';
+          setTimeout(() => { fb.textContent = ''; }, 3000);
+        }).catch(() => {
+          fb.className = 'inline-feedback inline-feedback--error';
+          fb.textContent = '無法自動存取剪貼簿，請手動選取上方文字複製。';
+        });
+      } else {
+        fb.className = 'inline-feedback inline-feedback--error';
+        fb.textContent = '目前環境不支援一鍵複製，請手動選取上方程式碼區塊。';
+      }
+    }
+
+    /* ==========================================================
+       Interactive 4: Token Cost Calculator + Chart.js
+       ========================================================== */
+    function initTokenChart() {
+      const canvas = document.getElementById('token-price-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      const styles = getComputedStyle(document.documentElement);
+      const cBlue = styles.getPropertyValue('--data-1').trim();
+      const cOrange = styles.getPropertyValue('--data-2').trim();
+      const cText = styles.getPropertyValue('--on-surface').trim();
+      const cMuted = styles.getPropertyValue('--on-surface-variant').trim();
+      const cGrid = styles.getPropertyValue('--outline-variant').trim();
+
+      tokenChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: ['Opus / Fable 5', 'Opus 4.8', 'Sonnet 5', 'Haiku 4.5'],
+          datasets: [
+            {
+              label: '輸入成本 Input ($ / 1M tokens)',
+              data: [10, 5, 2, 1],
+              backgroundColor: cBlue,
+              borderRadius: 0
+            },
+            {
+              label: '輸出成本 Output ($ / 1M tokens)',
+              data: [50, 25, 10, 5],
+              backgroundColor: cOrange,
+              borderRadius: 0
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              align: 'start',
+              labels: {
+                color: cText,
+                boxWidth: 14,
+                font: { family: "'Noto Sans TC', 'Public Sans', sans-serif", weight: '700', size: 12 }
+              }
+            },
+            tooltip: {
+              backgroundColor: cText,
+              cornerRadius: 0,
+              callbacks: {
+                label: function(ctx) {
+                  return `${ctx.dataset.label}: $${ctx.parsed.y} USD`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { color: cText },
+              ticks: { color: cText, font: { weight: '700' } }
+            },
+            y: {
+              beginAtZero: true,
+              border: { display: false },
+              grid: { color: cGrid },
+              ticks: {
+                color: cMuted,
+                callback: function(v) { return '$' + v; }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function syncTokenInputFromSlider(val) {
+      const n = Math.max(1, Number(val) || 1);
+      appState.tokenInputK = n;
+      const numEl = document.getElementById('tok-input-num');
+      if (numEl) numEl.value = n;
+      renderTokenCostTable();
+      saveState();
+    }
+
+    function syncTokenInputFromNumber(val) {
+      const n = Math.max(1, Math.min(20000, Number(val) || 1));
+      appState.tokenInputK = n;
+      const slEl = document.getElementById('tok-input-slider');
+      if (slEl) slEl.value = Math.min(5000, n);
+      renderTokenCostTable();
+      saveState();
+    }
+
+    function syncTokenOutputFromSlider(val) {
+      const n = Math.max(1, Number(val) || 1);
+      appState.tokenOutputK = n;
+      const numEl = document.getElementById('tok-output-num');
+      if (numEl) numEl.value = n;
+      renderTokenCostTable();
+      saveState();
+    }
+
+    function syncTokenOutputFromNumber(val) {
+      const n = Math.max(1, Math.min(5000, Number(val) || 1));
+      appState.tokenOutputK = n;
+      const slEl = document.getElementById('tok-output-slider');
+      if (slEl) slEl.value = Math.min(500, n);
+      renderTokenCostTable();
+      saveState();
+    }
+
+    function applyTokenPreset(preset, btnEl) {
+      document.querySelectorAll('button[data-tokpreset]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.tokpreset === preset);
+      });
+      if (preset === 'desktop') {
+        appState.tokenInputK = 4390;
+        appState.tokenOutputK = 22;
+      } else if (preset === 'daily') {
+        appState.tokenInputK = 150;
+        appState.tokenOutputK = 8;
+      } else if (preset === 'heavy') {
+        appState.tokenInputK = 1200;
+        appState.tokenOutputK = 60;
+      }
+      const inS = document.getElementById('tok-input-slider');
+      const inN = document.getElementById('tok-input-num');
+      const outS = document.getElementById('tok-output-slider');
+      const outN = document.getElementById('tok-output-num');
+      if (inS) inS.value = Math.min(5000, appState.tokenInputK);
+      if (inN) inN.value = appState.tokenInputK;
+      if (outS) outS.value = Math.min(500, appState.tokenOutputK);
+      if (outN) outN.value = appState.tokenOutputK;
+      renderTokenCostTable();
+      saveState();
+    }
+
+    function renderTokenCostTable() {
+      const tbody = document.getElementById('token-cost-tbody');
+      if (!tbody) return;
+      const inM = appState.tokenInputK / 1000;
+      const outM = appState.tokenOutputK / 1000;
+
+      tbody.innerHTML = TOKEN_MODELS.map((m, idx) => {
+        const cost = (inM * m.inputPerM) + (outM * m.outputPerM);
+        const rowClass = idx === 2 ? 'is-recommended' : '';
+        return `
+          <tr class="${rowClass}">
+            <td><strong>${m.name}</strong><br><span style="font-size: 0.8125rem; color: var(--on-surface-variant);">${m.note}</span></td>
+            <td class="num">$${m.inputPerM.toFixed(2)}</td>
+            <td class="num">$${m.outputPerM.toFixed(2)}</td>
+            <td class="num"><strong>$${cost.toFixed(2)}</strong></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================
+       Interactive 5: Context Window Simulator
+       ========================================================== */
+    function renderContextWindowUI(actionMessage) {
+      const pct = Math.max(0, Math.min(100, appState.cwPercent));
+      const fill = document.getElementById('cw-meter-fill');
+      const badge = document.getElementById('cw-zone-badge');
+      const pctVal = document.getElementById('cw-pct-val');
+      const tokVal = document.getElementById('cw-tokens-val');
+      const iqVal = document.getElementById('cw-iq-val');
+      const advVal = document.getElementById('cw-advice-val');
+      const log = document.getElementById('cw-action-log');
+
+      if (fill) {
+        fill.style.width = `${pct}%`;
+        fill.className = 'cw-zone-fill';
+        if (pct <= 30) fill.classList.add('cw-zone-fill--blue');
+        else if (pct <= 70) fill.classList.add('cw-zone-fill--warn');
+        else fill.classList.add('cw-zone-fill--danger');
+      }
+
+      if (pctVal) pctVal.textContent = `${pct}%`;
+      if (tokVal) {
+        const used = Math.round(pct * 10000).toLocaleString('en-US');
+        tokVal.textContent = `約 ${used} / 1,000,000 tokens`;
+      }
+
+      if (pct <= 30) {
+        if (badge) { badge.className = 'status-tag status-tag--positive'; badge.textContent = `藍區｜黃金清晰區 (${pct}%)`; }
+        if (iqVal) iqVal.textContent = `最佳清晰`;
+        if (advVal) advVal.textContent = `重點明確，推理精準，可持續執行`;
+      } else if (pct <= 70) {
+        if (badge) { badge.className = 'status-tag status-tag--warning'; badge.textContent = `黃區｜資訊混雜區 (${pct}%)`; }
+        if (iqVal) iqVal.textContent = `注意力分散`;
+        if (advVal) advVal.textContent = `已累積大量雜訊，建議準備手動 /compact 壓縮`;
+      } else {
+        if (badge) { badge.className = 'status-tag status-tag--error'; badge.textContent = `紅區｜失憶衰退區 (${pct}%)`; }
+        if (iqVal) iqVal.textContent = `明顯變笨`;
+        if (advVal) advVal.textContent = `極接近上限，舊規則恐遺失！應立即開新窗或交接`;
+      }
+
+      if (actionMessage && log) {
+        log.textContent = actionMessage;
+      }
+    }
+
+    function cwAddLoad(delta, label) {
+      appState.cwPercent = Math.min(100, appState.cwPercent + delta);
+      renderContextWindowUI(`已加入「${label}」(+${delta}%)。注意觀察當進度跨過 30% 與 70% 後，模型專注度的變化。`);
+      saveState();
+    }
+
+    function cwCompact() {
+      const prev = appState.cwPercent;
+      if (prev <= 10) {
+        renderContextWindowUI(`目前僅佔用 ${prev}%，屬於最輕盈的藍區狀態，暫時不需壓縮。`);
+        return;
+      }
+      appState.cwPercent = Math.max(12, Math.round(prev * 0.25));
+      renderContextWindowUI(`已執行 /compact 手動壓縮：將 ${prev}% 的冗長對談提煉為精簡核心摘要，成功釋放空間回到 ${appState.cwPercent}%（藍區）。`);
+      saveState();
+    }
+
+    function cwNewSession() {
+      appState.cwPercent = 0;
+      renderContextWindowUI(`已點擊 New 開啟全新視窗：上下文歸零（0%），僅重新讀取全域與專案 CLAUDE.md，完全排除舊任務污染。`);
+      saveState();
+    }
+
+    function cwHandoff() {
+      appState.cwPercent = 6;
+      renderContextWindowUI(`已請 AI 撰寫「交接文件.md」（含目前進度、版本落差與下一步），並將路徑貼入全新視窗繼續任務——新視窗僅佔用 6% 卻保有完整脈絡！`);
+      saveState();
+    }
+
+    /* ==========================================================
+       Interactive 6: 5 Permission Modes Matrix
+       ========================================================== */
+    function selectPermMode(mode) {
+      const info = PERM_MODES[mode];
+      if (!info) return;
+      appState.permMode = mode;
+
+      document.querySelectorAll('button[data-perm]').forEach(b => {
+        b.classList.toggle('is-active', b.dataset.perm === mode);
+      });
+
+      const badge = document.getElementById('perm-badge');
+      if (badge) {
+        badge.className = info.badgeClass;
+        badge.textContent = info.badge;
+      }
+
+      const panel = document.getElementById('perm-detail-panel');
+      if (panel) {
+        panel.innerHTML = `
+          <div style="font-weight: 800; font-size: 1.05rem;">${info.title}</div>
+          <ul class="summary-list">
+            <li class="summary-list__row">
+              <span class="summary-list__key">執行行為</span>
+              <span class="summary-list__val">${info.behavior}</span>
+            </li>
+            <li class="summary-list__row">
+              <span class="summary-list__key">風險等級</span>
+              <span class="summary-list__val">${info.risk}</span>
+            </li>
+            <li class="summary-list__row">
+              <span class="summary-list__key">適用場景</span>
+              <span class="summary-list__val">${info.useCase}</span>
+            </li>
+          </ul>
+        `;
+      }
+      saveState();
+    }
+
+    /* ==========================================================
+       Interactive 7: API Security Practice Check
+       ========================================================== */
+    function checkApiChoice(choice, btnEl) {
+      appState.apiChoice = choice;
+      const tag = document.getElementById('api-quiz-tag');
+      const fb = document.getElementById('api-quiz-feedback');
+      if (!tag || !fb) return;
+
+      document.querySelectorAll('#concept-13 .selector-btn').forEach(b => {
+        b.classList.remove('is-active');
+      });
+      if (btnEl) btnEl.classList.add('is-active');
+
+      if (choice === 'bad') {
+        tag.className = 'status-tag status-tag--error';
+        tag.textContent = `高風險錯誤示範`;
+        fb.innerHTML = `
+          <strong style="color: var(--error);">請立刻停止這樣做！</strong>
+          對話視窗的文字會傳送至雲端伺服器並可能留存於對談紀錄中。一旦將完整 API Key 貼入對話框，就等同將你的「銀行卡號與密碼」暴露在雲端紀錄裡。建議作法：立即撤銷該組 Key，改用 <span class="inline-code">.env</span> 檔案本機管理。
+        `;
+      } else {
+        tag.className = 'status-tag status-tag--positive';
+        tag.textContent = `正確資安作法`;
+        fb.innerHTML = `
+          <strong style="color: var(--positive);">正確無誤！</strong>
+          先請 Claude Code 在本機專案建立並開啟 <span class="inline-code">.env</span> 檔（保留空白欄位），接著由你親自手動貼入 Key 並儲存；最後再讓 AI 讀取該環境變數進行連線測試，金鑰全程不經過雲端對話框。
+        `;
+      }
+      saveState();
+    }
+
+    /* ==========================================================
+       App Initialization
+       ========================================================== */
+    async function initApp() {
+      await loadState();
+
+      renderMasteryUI();
+      renderCapabilitiesUI();
+      selectAgiLevel(appState.agiLevel);
+      loadPromptPreset(appState.promptPreset);
+      initTokenChart();
+
+      const inS = document.getElementById('tok-input-slider');
+      const inN = document.getElementById('tok-input-num');
+      const outS = document.getElementById('tok-output-slider');
+      const outN = document.getElementById('tok-output-num');
+      if (inS) inS.value = Math.min(5000, appState.tokenInputK);
+      if (inN) inN.value = appState.tokenInputK;
+      if (outS) outS.value = Math.min(500, appState.tokenOutputK);
+      if (outN) outN.value = appState.tokenOutputK;
+      renderTokenCostTable();
+
+      renderContextWindowUI();
+      selectPermMode(appState.permMode);
+
+      if (appState.apiChoice) {
+        const btns = document.querySelectorAll('#concept-13 .selector-btn');
+        if (appState.apiChoice === 'bad' && btns[0]) checkApiChoice('bad', btns[0]);
+        if (appState.apiChoice === 'good' && btns[1]) checkApiChoice('good', btns[1]);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
