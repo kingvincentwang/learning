@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>粉筆動畫製作全攻略｜Google Flow × 自動合成教學手冊</title>
+  <style>
+    :root {
+      --navy-dark: #091530;
+      --navy: #0e2454;
+      --navy-light: #1a3b7c;
+      --board: #181c22;
+      --board-card: #1f242c;
+      --chalk: #f4f1ea;
+      --chalk-dim: #b8c2d4;
+      --yellow: #ffd166;
+      --blue-accent: #7cc6fe;
+      --green: #6ee7b7;
+      --coral: #ff7b6b;
+      --border: rgba(244, 241, 234, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background: #0b101b;
+      color: var(--chalk);
+      line-height: 1.7;
+    }
+
+    /* Header / Hero */
+    header.hero {
+      background: linear-gradient(155deg, var(--navy) 0%, var(--navy-dark) 100%);
+      border-bottom: 3px solid rgba(124, 198, 254, 0.3);
+      padding: 56px 24px 48px;
+      text-align: center;
+      position: relative;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--navy-dark);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 5px 16px;
+      border-radius: 999px;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+    header.hero h1 {
+      font-size: clamp(28px, 4vw, 44px);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      margin-bottom: 12px;
+    }
+    header.hero p.lead {
+      color: var(--chalk-dim);
+      font-size: 17px;
+      max-width: 760px;
+      margin: 0 auto 28px;
+    }
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .nav-pills a {
+      color: var(--chalk);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .nav-pills a:hover {
+      background: var(--yellow);
+      color: var(--navy-dark);
+      border-color: var(--yellow);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 36px 20px 80px;
+    }
+
+    /* Pipeline Overview */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+    .pipe-step {
+      background: var(--board-card);
+      border: 1px dashed rgba(244, 241, 234, 0.28);
+      border-radius: 14px;
+      padding: 16px 14px;
+      text-align: center;
+    }
+    .pipe-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: var(--navy-dark);
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .pipe-step h3 { font-size: 15px; margin-bottom: 4px; color: #fff; }
+    .pipe-step p { font-size: 12.5px; color: var(--chalk-dim); line-height: 1.45; }
+
+    /* Section Cards */
+    section.card {
+      background: var(--board);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 28px 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-tag {
+      background: rgba(124, 198, 254, 0.16);
+      color: var(--blue-accent);
+      border: 1px solid rgba(124, 198, 254, 0.4);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .sec-head h2 { font-size: 22px; color: #fff; }
+
+    h3.sub {
+      font-size: 16.5px;
+      color: var(--yellow);
+      margin: 18px 0 8px;
+    }
+    p, li { color: #dce3ee; font-size: 15px; }
+    ul, ol { padding-left: 22px; margin: 8px 0 12px; }
+    li { margin-bottom: 6px; }
+    code {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--yellow);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 13.5px;
+    }
+
+    /* Code / Prompt Blocks with Copy */
+    .code-box {
+      position: relative;
+      background: #0d1117;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 10px 0 16px;
+      overflow-x: auto;
+    }
+    .code-box pre {
+      font-family: Consolas, "Noto Sans TC", monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #e6edf3;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-right: 72px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--navy-light);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s;
+    }
+    .copy-btn:hover { background: var(--yellow); color: var(--navy-dark); }
+
+    /* Callouts */
+    .callout {
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 14.5px;
+    }
+    .callout.tip {
+      background: rgba(110, 231, 183, 0.08);
+      border-left: 4px solid var(--green);
+    }
+    .callout.warn {
+      background: rgba(255, 123, 107, 0.1);
+      border-left: 4px solid var(--coral);
+    }
+    .callout strong { color: #fff; }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 16px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th {
+      background: rgba(14, 36, 84, 0.65);
+      color: var(--yellow);
+      font-weight: 700;
+    }
+    td { background: rgba(255, 255, 255, 0.02); }
+
+    /* Prompt Builder Widget */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 13px;
+      color: var(--chalk-dim);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      background: #0d1117;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--yellow);
+    }
+
+    /* Showcase Grid */
+    .showcase {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .demo-card {
+      background: var(--board-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .demo-card h4 { color: var(--yellow); font-size: 17px; margin-bottom: 6px; }
+    .demo-card p { font-size: 13.5px; color: var(--chalk-dim); }
+
+    footer {
+      text-align: center;
+      color: var(--chalk-dim);
+      font-size: 13.5px;
+      padding: 24px;
+      border-top: 1px solid var(--border);
+    }
+    a.link { color: var(--blue-accent); }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">教學與製作參考手冊</span>
+    <h1>成語／故事粉筆動畫製作全攻略</h1>
+    <p class="lead">
+      整合 <strong>Google Flow（Nano Banana 2.1 一致性生圖 ＋ Omni 1.2 Flash 影格轉影片）</strong> 與
+      <strong>Python 自動合成管線（<code>idiom-chalk-animation</code>）</strong>，快速產出 1080×1920 直式粉筆動畫短片。
+    </p>
+    <nav class="nav-pills">
+      <a href="#step1">1. 環境與 Skill 安裝</a>
+      <a href="#step2">2. 腳本與 story.json</a>
+      <a href="#step3">3. 一致性生圖</a>
+      <a href="#step4">4. 圖生影避坑指南</a>
+      <a href="#step5">5. 一鍵合成 MP4</a>
+      <a href="#builder">提示詞產生器</a>
+      <a href="#cases">實作案例與檢查</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Overview -->
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="pipe-num">1</div>
+        <h3>安裝 Skill</h3>
+        <p>從 GitHub 下載放進 <code>.agents\skills</code> 與準備 Python/ffmpeg</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">2</div>
+        <h3>寫 story.json</h3>
+        <p>拆成 6 幕＋1 片尾卡，每幕 1～2 句精簡旁白</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">3</div>
+        <h3>定裝＋參考生圖</h3>
+        <p>鏡頭 1 定裝後，2～6 幕必附參考素材鎖定角色</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">4</div>
+        <h3>影格轉影片</h3>
+        <p>Google Flow 16:9 720p 8 秒，正面向描述動作</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">5</div>
+        <h3>合成 9:16 MP4</h3>
+        <p><code>render.py</code> 自動配音、配樂、上字幕與片尾卡</p>
+      </div>
+      <div class="pipe-step">
+        <div class="pipe-num">6</div>
+        <h3>抽格與音量檢查</h3>
+        <p>確認角色外觀、字幕與音量皆正常即可發佈</p>
+      </div>
+    </div>
+
+    <!-- Step 1 -->
+    <section class="card" id="step1">
+      <div class="sec-head">
+        <span class="sec-tag">STEP 1</span>
+        <h2>環境準備與 Skill 安裝（GitHub）</h2>
+      </div>
+      <p>Skill 專案網址：<a class="link" href="https://github.com/kingvincentwang/idiom-chalk-animation" target="_blank">https://github.com/kingvincentwang/idiom-chalk-animation</a></p>
+
+      <h3 class="sub">1-1 安裝 Skill 到本機（擇一即可）</h3>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+        <pre># Antigravity 全域所有專案自動套用（推薦）
+git clone https://github.com/kingvincentwang/idiom-chalk-animation.git "$env:USERPROFILE\.agents\skills\idiom-chalk-animation"
+
+# 若不裝 Git，亦可至 GitHub 點 Code -> Download ZIP，解壓縮改名為 idiom-chalk-animation 放入上述路徑</pre>
+      </div>
+
+      <h3 class="sub">1-2 安裝 Windows 相依工具與套件</h3>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+        <pre>winget install Gyan.FFmpeg
+pip install pillow numpy soundfile edge-tts</pre>
+      </div>
+      <div class="callout tip">
+        <strong>離線語音備援：</strong>技能內的 <code>render.py</code> 已內建 Windows <code>zh-TW</code> 離線語音備援，即使 <code>edge-tts</code> 無法連線微軟服務，仍可自動切換為本機語音順利合成。
+      </div>
+    </section>
+
+    <!-- Step 2 -->
+    <section class="card" id="step2">
+      <div class="sec-head">
+        <span class="sec-tag">STEP 2</span>
+        <h2>拆解 6 幕劇本與撰寫 <code>story.json</code></h2>
+      </div>
+      <p>每個故事固定建立獨立資料夾（例如 <code>D:\Antigravity\杞人憂天\</code>），裡面放 <code>story.json</code> 與 <code>images\</code>。</p>
+      <ul>
+        <li><strong>節奏原則</strong>：6 個鏡頭＋1 張片尾卡；每幕 1～2 句旁白，每句建議不超過 18 字，節奏約 55～72 秒最適合短影音。</li>
+        <li><strong>出處查證</strong>：片尾卡 <code>source</code> 請務必確認典故出處（如《韓非子・難一》、《列子・天瑞》）。</li>
+        <li><strong>檔案對應</strong>：<code>images\shot1.mp4</code> 存在時優先播放動態影片；若尚未做影片則自動退回 <code>shot1.png</code> 搭配 <code>motion</code> 運鏡（<code>zoom_in</code> / <code>zoom_out</code> / <code>pan_left</code> / <code>pan_right</code> / <code>pan_left_shake</code>）。</li>
+      </ul>
+
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+        <pre>{
+ "title": "成語或故事標題",
+ "subtitle": "一句點題副標題",
+ "credit": "單位或作者｜AI 協助製作",
+ "voice": "zh-TW-HsiaoChenNeural",
+ "rate": "-6%",
+ "shots": [
+  {
+   "img": "shot1.png",
+   "video": "shot1.mp4",
+   "min_dur": 6.5,
+   "label": "鏡頭1簡述",
+   "motion": "zoom_in",
+   "lines": ["第一句旁白（建議18字內），", "第二句旁白。"]
+  }
+ ],
+ "ending": {
+  "lines": ["總結第一句，", "總結第二句。", "給觀眾的提醒！"],
+  "card_title": "成語標題",
+  "card_text": ["片尾解釋第一行，", "片尾解釋第二行。"],
+  "source": "出自《典籍名稱》"
+ }
+}</pre>
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section class="card" id="step3">
+      <div class="sec-head">
+        <span class="sec-tag">STEP 3</span>
+        <h2>Google Flow 分鏡生圖與「角色一致性」做法</h2>
+      </div>
+      <p>開啟 <a class="link" href="https://flow.google.com/" target="_blank">Google Flow</a> 建立新專案，切換為 <strong>圖片（Image）｜Nano Banana 2.1｜16:9｜x 1</strong>：</p>
+      <ol>
+        <li><strong>先做鏡頭 1（定裝圖）</strong>：把主角的<strong>帽飾／髮型、鬍鬚有無、五官、服裝款式、固定道具</strong>寫清楚，先單獨生成第 1 張。</li>
+        <li><strong>鏡頭 2～6 必附參考素材</strong>：把已生成的鏡頭 1 加入提示詞列的 <strong>「參考素材（素材）」</strong>，並在提示詞中重複寫明相同外觀描述。</li>
+        <li><strong>單行無文字規則</strong>：整段提示詞必須寫在<strong>同一行</strong>（換行會被當成送出），且明確要求「畫面中絕對不要有任何文字」。</li>
+      </ol>
+
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+        <pre>黑板粉筆畫，純黑色黑板背景，只用白色粉筆線條，帶粉筆質感與輕微塗抹痕跡，手繪線稿，可愛卡通風格，構圖簡潔，橫式 16:9，畫面中絕對不要有任何文字。主角是〔固定外觀描述：帽飾、髮型、服裝〕。畫面內容：〔本幕場景與動作〕。</pre>
+      </div>
+
+      <div class="callout tip">
+        <strong>多主角（如西施＋王昭君、蘇東坡＋佛印）：</strong>可先為第一位主角做定裝圖 A（參考用於 1～3 幕），再為第二位主角做定裝圖 B（參考用於 4～5 幕）；若同一張圖出現兩人，可於第 1 幕就讓兩位主角同框定裝！
+      </div>
+    </section>
+
+    <!-- Step 4 -->
+    <section class="card" id="step4">
+      <div class="sec-head">
+        <span class="sec-tag">STEP 4</span>
+        <h2>Google Flow 影格轉影片（實戰避坑指南）</h2>
+      </div>
+      <p>切換為 <strong>影片（Video）→ 影格（Frames to Video）｜16:9｜720p｜8 秒｜x 1（Omni 1.2 Flash）</strong>，依序將 <code>shot1</code>～<code>shot6</code> 設為 <strong>開始（Start Frame）</strong>。</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:24%">常見問題</th>
+            <th style="width:36%">踩坑原因</th>
+            <th style="width:40%">實戰解法（已驗證）</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>角色中途長出鬍子／變老</strong></td>
+            <td>提示詞寫了「成年書生」或只寫負面指令「不要長鬍子」，模型反而補畫鬍鬚。</td>
+            <td>改用<strong>正面鎖定外觀</strong>：「嚴格維持與原圖完全一致的乾淨光滑下巴與臉龐外觀」。</td>
+          </tr>
+          <tr>
+            <td><strong>觸發安全過濾器退件</strong></td>
+            <td>出現「年輕、未成年、抱著棉被、壞笑、竊笑」等易被系統誤判的字詞。</td>
+            <td>改用<strong>中性動作描述</strong>：如「微笑比手勢」「清醒抬頭望向梁柱」「寧靜室內環境音」。</td>
+          </tr>
+          <tr>
+            <td><strong>鏡頭亂晃或冒出字幕</strong></td>
+            <td>未限制運鏡與畫面文字，導致跟藍底外框衝突。</td>
+            <td>開頭固定加上「鏡頭固定不動」，結尾加上「畫面純淨無文字無對話，只要〔音效〕」。</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+        <pre>以這張圖的場景做成動畫影片，保持黑板粉筆畫風格不變（黑底白色粉筆線條、手繪感），鏡頭固定不動，嚴格維持主角與原圖完全一致的五官髮型與服飾。動作：〔具體、溫和且連續的 1～2 個動作〕。畫面純淨無文字無對話，只要〔環境音與輕微音效〕。</pre>
+      </div>
+    </section>
+
+    <!-- Step 5 -->
+    <section class="card" id="step5">
+      <div class="sec-head">
+        <span class="sec-tag">STEP 5</span>
+        <h2>一鍵合成直式 9:16 成品影片</h2>
+      </div>
+      <p>將下載好的 6 支影片重新命名為 <code>shot1.mp4</code>～<code>shot6.mp4</code> 放進該成語資料夾的 <code>images\</code> 內，接著執行：</p>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+        <pre>python "D:\Antigravity\idiom-chalk-animation\render.py" "D:\Antigravity\&lt;成語資料夾&gt;\story.json"</pre>
+      </div>
+      <ul>
+        <li><strong>自動處理項目</strong>：依 <code>story.json</code> 合成台灣中文旁白、疊加五聲音階古箏配樂與 Flow 環境音效、套用 1080×1920 藍底與動態字幕，並用 <code>wk.ttf</code> 逐字寫出粉筆字片尾成語卡。</li>
+        <li><strong>更新片段提醒</strong>：若替換過某一段 <code>shotN.mp4</code>，重跑前請先刪除該資料夾 <code>out\frames_shotN</code> 快取目錄，腳本才會重新抽格。</li>
+      </ul>
+    </section>
+
+    <!-- Interactive Prompt Builder -->
+    <section class="card" id="builder">
+      <div class="sec-head">
+        <span class="sec-tag">TOOL</span>
+        <h2>互動式單行提示詞產生器</h2>
+      </div>
+      <p>填寫角色固定特徵與本幕動作，即時產生可直接貼進 Google Flow 的<strong>單行生圖</strong>與<strong>單行生片</strong>提示詞：</p>
+      <div class="builder-grid">
+        <div class="field">
+          <label>主角固定外觀（建議每幕完全相同）</label>
+          <input id="inChar" type="text" value="戴傳統書生布帽與帽帶、乾淨光滑下巴、穿長袖漢服的男子" oninput="buildPrompts()" />
+        </div>
+        <div class="field">
+          <label>本幕靜態場景與構圖（給圖片模式）</label>
+          <input id="inScene" type="text" value="站在古風庭院裡抬頭望著天空與白雲，雙手緊握顯得十分擔憂" oninput="buildPrompts()" />
+        </div>
+        <div class="field">
+          <label>動態動作與音效（給影格轉影片）</label>
+          <input id="inMotion" type="text" value="主角抬頭望向天空微皺眉頭，上方白雲隨微風緩緩飄動" oninput="buildPrompts()" />
+        </div>
+        <div class="field">
+          <label>環境音與音效</label>
+          <input id="inSfx" type="text" value="輕柔微風聲與庭院樹葉沙沙聲" oninput="buildPrompts()" />
+        </div>
+      </div>
+
+      <h3 class="sub">產出的圖片提示詞（Nano Banana 2.1・16:9）</h3>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+        <pre id="outImg"></pre>
+      </div>
+
+      <h3 class="sub">產出的影片提示詞（Omni 1.2 Flash・影格轉影片）</h3>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+        <pre id="outVid"></pre>
+      </div>
+    </section>
+
+    <!-- Step 6 & Showcase -->
+    <section class="card" id="cases">
+      <div class="sec-head">
+        <span class="sec-tag">STEP 6</span>
+        <h2>品質檢查與本機實作案例</h2>
+      </div>
+      <h3 class="sub">發佈前快速檢查</h3>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode(this)">複製</button>
+        <pre># 1. 抽格確認畫面、字幕與片尾卡
+ffmpeg -y -ss 20 -i "out\成品.mp4" -frames:v 1 check.png
+
+# 2. 檢查平均音量（建議在 -16 dB ～ -22 dB 之間）
+ffmpeg -i "out\成品.mp4" -af volumedetect -f null -</pre>
+      </div>
+
+      <h3 class="sub">已驗證完成的 4 部示範作品</h3>
+      <div class="showcase">
+        <div class="demo-card">
+          <h4>畫蛇添足</h4>
+          <p>65.3 秒｜6 段 Flow 動態片段｜示範基礎多角色互動與搶酒壺戲劇動作。</p>
+        </div>
+        <div class="demo-card">
+          <h4>自相矛盾</h4>
+          <p>63.2 秒｜6 段 Flow 動態片段｜示範用參考素材修正商人帽飾與鬍鬚一致性。</p>
+        </div>
+        <div class="demo-card">
+          <h4>杞人憂天</h4>
+          <p>63.7 秒｜6 段 Flow 動態片段｜示範正面外觀鎖定，解決第 3 幕誤長鬍鬚問題。</p>
+        </div>
+        <div class="demo-card">
+          <h4>心態決定境界</h4>
+          <p>71.7 秒｜6 段 Flow 動態片段｜示範蘇東坡、佛印與蘇小妹三角色同片一致。</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    成語／故事粉筆動畫製作指南 ｜ Skill 專案：<a class="link" href="https://github.com/kingvincentwang/idiom-chalk-animation" target="_blank">kingvincentwang/idiom-chalk-animation</a>
+  </footer>
+
+  <script>
+    function copyCode(btn) {
+      const pre = btn.parentElement.querySelector("pre");
+      navigator.clipboard.writeText(pre.textContent.trim()).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "已複製 ✓";
+        setTimeout(() => { btn.textContent = old; }, 1400);
+      });
+    }
+    function buildPrompts() {
+      const ch = document.getElementById("inChar").value.trim();
+      const sc = document.getElementById("inScene").value.trim();
+      const mo = document.getElementById("inMotion").value.trim();
+      const sfx = document.getElementById("inSfx").value.trim();
+      document.getElementById("outImg").textContent =
+        `黑板粉筆畫，純黑色黑板背景，只用白色粉筆線條，帶粉筆質感與輕微塗抹痕跡，手繪線稿，可愛卡通風格，構圖簡潔，橫式 16:9，畫面中絕對不要有任何文字。主角是${ch}。畫面內容：${sc}。`;
+      document.getElementById("outVid").textContent =
+        `以這張圖的場景做成動畫影片，保持黑板粉筆畫風格不變（黑底白色粉筆線條、手繪感），鏡頭固定不動，嚴格維持主角與原圖完全一致的五官髮型與服飾。動作：${mo}。畫面純淨無文字無對話，只要${sfx}。`;
+    }
+    buildPrompts();
+  </script>
+</body>
+</html>
