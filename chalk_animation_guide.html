@@ -279,9 +279,29 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
     }
     .demo-card h4 { color: var(--yellow); font-size: 17px; margin-bottom: 6px; }
     .demo-card p { font-size: 13.5px; color: var(--chalk-dim); }
+    .demo-link {
+      display: inline-block;
+      align-self: flex-start;
+      color: var(--blue-accent);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid rgba(124, 198, 254, 0.4);
+      padding: 4px 12px;
+      border-radius: 999px;
+      transition: all 0.15s;
+    }
+    .demo-link:hover {
+      background: var(--blue-accent);
+      color: var(--navy-dark);
+    }
 
     footer {
       text-align: center;
@@ -555,20 +575,32 @@ ffmpeg -i "out\成品.mp4" -af volumedetect -f null -</pre>
       <h3 class="sub">已驗證完成的 4 部示範作品</h3>
       <div class="showcase">
         <div class="demo-card">
-          <h4>畫蛇添足</h4>
-          <p>65.3 秒｜6 段 Flow 動態片段｜示範基礎多角色互動與搶酒壺戲劇動作。</p>
+          <div>
+            <h4>畫蛇添足</h4>
+            <p>65.3 秒｜6 段 Flow 動態片段｜示範基礎多角色互動與搶酒壺戲劇動作。</p>
+          </div>
+          <a class="demo-link" href="https://www.youtube.com/shorts/EnSGd3zjAoo" target="_blank" rel="noopener">觀看 YouTube Shorts ↗</a>
         </div>
         <div class="demo-card">
-          <h4>自相矛盾</h4>
-          <p>63.2 秒｜6 段 Flow 動態片段｜示範用參考素材修正商人帽飾與鬍鬚一致性。</p>
+          <div>
+            <h4>自相矛盾</h4>
+            <p>63.2 秒｜6 段 Flow 動態片段｜示範用參考素材修正商人帽飾與鬍鬚一致性。</p>
+          </div>
+          <a class="demo-link" href="https://www.youtube.com/shorts/yhB1MakDt5A" target="_blank" rel="noopener">觀看 YouTube Shorts ↗</a>
         </div>
         <div class="demo-card">
-          <h4>杞人憂天</h4>
-          <p>63.7 秒｜6 段 Flow 動態片段｜示範正面外觀鎖定，解決第 3 幕誤長鬍鬚問題。</p>
+          <div>
+            <h4>杞人憂天</h4>
+            <p>63.7 秒｜6 段 Flow 動態片段｜示範正面外觀鎖定，解決第 3 幕誤長鬍鬚問題。</p>
+          </div>
+          <a class="demo-link" href="https://www.youtube.com/shorts/zZ02eoylv-U" target="_blank" rel="noopener">觀看 YouTube Shorts ↗</a>
         </div>
         <div class="demo-card">
-          <h4>心態決定境界</h4>
-          <p>71.7 秒｜6 段 Flow 動態片段｜示範蘇東坡、佛印與蘇小妹三角色同片一致。</p>
+          <div>
+            <h4>心態決定境界</h4>
+            <p>71.7 秒｜6 段 Flow 動態片段｜示範蘇東坡、佛印與蘇小妹三角色同片一致。</p>
+          </div>
+          <a class="demo-link" href="https://youtube.com/shorts/Bawfqlu9tec" target="_blank" rel="noopener">觀看 YouTube Shorts ↗</a>
         </div>
       </div>
     </section>
